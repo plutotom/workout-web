@@ -13,6 +13,7 @@ import {
   type SyncPushStore,
   type SyncStoredDoc,
 } from "./core";
+import { decideOwner } from "./identity";
 
 type NativeTableName =
   | "nativeWorkouts"
@@ -164,15 +165,47 @@ function makePullStore(ctx: QueryCtx): SyncPullStore {
   };
 }
 
-// WorkOS callers continue to use their original owner, resolved by subject only.
-export const resolveOwnerId = internalQuery({
-  args: { subject: v.string(), fallbackId: v.string() },
+export const ensureOwner = internalMutation({
+  args: {
+    tokenIdentifier: v.string(),
+    workosSubject: v.optional(v.string()),
+  },
   handler: async (ctx, args) => {
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_workosId", (q) => q.eq("workosId", args.subject))
+    const persisted = await ctx.db
+      .query("nativeIdentities")
+      .withIndex("by_tokenIdentifier", (q) =>
+        q.eq("tokenIdentifier", args.tokenIdentifier),
+      )
       .unique();
-    return user?._id ?? args.fallbackId;
+
+    // Keep existing owners pinned. New Clerk identities import through the
+    // verified, exclusive bootstrap link, never by sharing an email namespace.
+    const subject = args.workosSubject;
+    const legacyUser =
+      !persisted && subject
+        ? await ctx.db
+            .query("users")
+            .withIndex("by_workosId", (q) => q.eq("workosId", subject))
+            .unique()
+        : null;
+
+    const decision = decideOwner({
+      tokenIdentifier: args.tokenIdentifier,
+      persistedOwnerId: persisted?.ownerId ?? null,
+      emailVerified: false,
+      legacyUserIdForEmail: null,
+      workosOwnerId: legacyUser?._id,
+    });
+
+    if (decision.kind === "create") {
+      await ctx.db.insert("nativeIdentities", {
+        tokenIdentifier: args.tokenIdentifier,
+        ownerId: decision.ownerId,
+        ...(legacyUser ? { legacyUserId: legacyUser._id } : {}),
+        createdAt: Date.now(),
+      });
+    }
+    return decision.ownerId;
   },
 });
 

@@ -274,3 +274,37 @@ it("keeps custom exercises, stations, notes and activity-only events in the iOS 
     },
   });
 });
+
+it("keeps an existing sync owner through bootstrap and a changed email", async () => {
+  const t = setup();
+  const tokenIdentifier = issuer + "|user_one";
+  await t.run(async (ctx) => {
+    const userId = await ctx.db.insert("users", {
+      workosId: "legacy",
+      email,
+      emailVerifiedAt: 1,
+      unit: "kg",
+      createdAt: 1,
+    });
+    await ctx.db.insert("nativeIdentities", {
+      tokenIdentifier,
+      ownerId: userId,
+      legacyUserId: userId,
+      createdAt: 2,
+    });
+  });
+  const client = t.withIdentity({ ...identity, tokenIdentifier });
+  expect(
+    await (await client.fetch("/sync/bootstrap", bootstrap)).json(),
+  ).toEqual({ status: "more" });
+  const changed = t.withIdentity({
+    ...identity,
+    tokenIdentifier,
+    email: "new@example.com",
+  });
+  const page = await (await changed.fetch("/sync/pull")).json();
+  expect(page.items).toHaveLength(1);
+  expect(page.items[0].aggregateType).toBe("settings");
+  const other = t.withIdentity({ ...identity, subject: "other" });
+  expect((await (await other.fetch("/sync/pull")).json()).items).toEqual([]);
+});

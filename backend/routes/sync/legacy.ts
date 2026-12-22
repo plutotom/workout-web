@@ -15,6 +15,10 @@ const ordered = <T extends { orderIndex: number }>(a: T, b: T) =>
 export const importPage = internalMutation({
   args: { identity: v.string(), subject: v.string(), email: v.string() },
   handler: async (ctx, { identity, subject, email }) => {
+    const pinned = await ctx.db
+      .query("nativeIdentities")
+      .withIndex("by_tokenIdentifier", (q) => q.eq("tokenIdentifier", identity))
+      .unique();
     let link = await ctx.db
       .query("nativeAccountLinks")
       .withIndex("by_identity", (q) => q.eq("identity", identity))
@@ -27,6 +31,8 @@ export const importPage = internalMutation({
       if (!matches.length) return { status: "no_match" };
       const user = matches[0]!;
       if (matches.length !== 1 || !user.emailVerifiedAt || !user.workosId)
+        return { status: "needs_review" };
+      if (pinned?.legacyUserId && pinned.legacyUserId !== user._id)
         return { status: "needs_review" };
       const claimed = await ctx.db
         .query("nativeAccountLinks")
@@ -42,10 +48,12 @@ export const importPage = internalMutation({
       link = await ctx.db.get(id);
     }
     if (!link) throw new Error("Account link unavailable");
+    if (pinned?.legacyUserId && pinned.legacyUserId !== link.userId)
+      return { status: "needs_review" };
     if (link.stage === "done") return { status: "ready" };
     const user = await ctx.db.get(link.userId);
     if (!user) return { status: "needs_review" };
-    await copyPage(ctx, link, user, subject);
+    await copyPage(ctx, link, user, subject, pinned?.ownerId ?? identity);
     return { status: "more" };
   },
 });
@@ -55,6 +63,7 @@ async function copyPage(
   link: Doc<"nativeAccountLinks">,
   user: Doc<"users">,
   ownerId: string,
+  syncOwner: string,
 ) {
   const store = makePushStore(ctx);
   const opts = { cursor: link.cursor, numItems: 8 };
@@ -86,14 +95,14 @@ async function copyPage(
     updatedAt: number,
     doc: unknown,
   ) {
-    if (await store.getDoc(link.identity, type, id)) return;
+    if (await store.getDoc(syncOwner, type, id)) return;
     await store.upsertDoc(type, {
       id,
-      ownerId: link.identity,
+      ownerId: syncOwner,
       doc,
       updatedAt: millis(updatedAt),
       version: 1,
-      seq: await store.nextSeq(link.identity),
+      seq: await store.nextSeq(syncOwner),
     });
   }
   switch (link.stage) {
