@@ -1,15 +1,6 @@
 {
-  "originHash" : "e70f11138c8d624d68a8812ce62117e782c2da439ec85fb4e661161b7eb8e8fe",
+  "originHash" : "2d4928b4ef73c200ff1f50faee71c477119657e7a49714bc0bac121416b3392d",
   "pins" : [
-    {
-      "identity" : "clerk-ios",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/clerk/clerk-ios.git",
-      "state" : {
-        "revision" : "7be478562b3a43fc586a9d6ec5b00b1bffed1501",
-        "version" : "1.8.1"
-      }
-    },
     {
       "identity" : "grdb.swift",
       "kind" : "remoteSourceControl",
@@ -17,24 +8,6 @@
       "state" : {
         "revision" : "92a554cd0d5e8d67cb18993c6054e73fe42c066c",
         "version" : "7.12.0"
-      }
-    },
-    {
-      "identity" : "nuke",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/kean/Nuke",
-      "state" : {
-        "revision" : "c240552c973374c25dc32dd4b8a426754449b5d3",
-        "version" : "14.0.0"
-      }
-    },
-    {
-      "identity" : "phonenumberkit",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/PhoneNumberKit/PhoneNumberKit",
-      "state" : {
-        "revision" : "77bee85ba05da94379b8863e78720a2e61472307",
-        "version" : "5.0.16"
       }
     }
   ],
