@@ -103,6 +103,7 @@ public struct Machine: Codable, Sendable, Equatable, Hashable, Identifiable {
     public var id: String
     public var ownerId: String
     public var placeId: String
+    public var exerciseId: String?
     public var name: String
     public var archivedAt: Int64?
     public var createdAt: Int64
@@ -113,6 +114,7 @@ public struct Machine: Codable, Sendable, Equatable, Hashable, Identifiable {
         id: String,
         ownerId: String,
         placeId: String,
+        exerciseId: String? = nil,
         name: String,
         archivedAt: Int64? = nil,
         createdAt: Int64,
@@ -122,6 +124,7 @@ public struct Machine: Codable, Sendable, Equatable, Hashable, Identifiable {
         self.id = id
         self.ownerId = ownerId
         self.placeId = placeId
+        self.exerciseId = exerciseId
         self.name = name
         self.archivedAt = archivedAt
         self.createdAt = createdAt
@@ -163,6 +166,8 @@ public struct TemplateExercise: Codable, Sendable, Equatable, Hashable, Identifi
     public var exerciseId: String
     public var setCount: Int
     public var targetReps: Int?
+    public var setTargets: [SetTarget]?
+    public var machineByPlace: [String: String]?
     public var presetWeight: Weight?
     public var stickyNote: String?
     public var createdAt: Int64
@@ -177,6 +182,8 @@ public struct TemplateExercise: Codable, Sendable, Equatable, Hashable, Identifi
         exerciseId: String,
         setCount: Int,
         targetReps: Int? = nil,
+        setTargets: [SetTarget]? = nil,
+        machineByPlace: [String: String]? = nil,
         presetWeight: Weight? = nil,
         stickyNote: String? = nil,
         createdAt: Int64,
@@ -190,6 +197,8 @@ public struct TemplateExercise: Codable, Sendable, Equatable, Hashable, Identifi
         self.exerciseId = exerciseId
         self.setCount = setCount
         self.targetReps = targetReps
+        self.setTargets = setTargets
+        self.machineByPlace = machineByPlace
         self.presetWeight = presetWeight
         self.stickyNote = stickyNote
         self.createdAt = createdAt
@@ -198,9 +207,28 @@ public struct TemplateExercise: Codable, Sendable, Equatable, Hashable, Identifi
     }
 }
 
+/// Snapshot fields for history that cannot be reconstructed from current templates or sets.
+public struct WorkoutDetails: Codable, Sendable, Equatable, Hashable {
+    public var title: String?
+    public var notes: String?
+    public var countsTowardGoals: Bool?
+    public var distanceMeters: Double?
+    public var energyKcal: Double?
+
+    public init(title: String?, notes: String?, countsTowardGoals: Bool?,
+                distanceMeters: Double?, energyKcal: Double?) {
+        self.title = title
+        self.notes = notes
+        self.countsTowardGoals = countsTowardGoals
+        self.distanceMeters = distanceMeters
+        self.energyKcal = energyKcal
+    }
+}
+
 public struct Workout: Codable, Sendable, Equatable, Hashable, Identifiable {
     public var id: String
     public var ownerId: String
+    public var details: WorkoutDetails?
     public var status: WorkoutStatus
     public var startedAt: Int64
     public var endedAt: Int64?
@@ -214,6 +242,7 @@ public struct Workout: Codable, Sendable, Equatable, Hashable, Identifiable {
         id: String,
         ownerId: String,
         status: WorkoutStatus,
+        details: WorkoutDetails? = nil,
         startedAt: Int64,
         endedAt: Int64? = nil,
         placeId: String? = nil,
@@ -224,6 +253,7 @@ public struct Workout: Codable, Sendable, Equatable, Hashable, Identifiable {
     ) {
         self.id = id
         self.ownerId = ownerId
+        self.details = details
         self.status = status
         self.startedAt = startedAt
         self.endedAt = endedAt
@@ -242,6 +272,7 @@ public struct WorkoutExercise: Codable, Sendable, Equatable, Hashable, Identifia
     public var position: Int
     public var exerciseId: String
     public var machineId: String?
+    public var templateExerciseId: String?
     public var createdAt: Int64
     public var updatedAt: Int64
     public var deletedAt: Int64?
@@ -253,6 +284,7 @@ public struct WorkoutExercise: Codable, Sendable, Equatable, Hashable, Identifia
         position: Int,
         exerciseId: String,
         machineId: String? = nil,
+        templateExerciseId: String? = nil,
         createdAt: Int64,
         updatedAt: Int64,
         deletedAt: Int64? = nil
@@ -263,6 +295,7 @@ public struct WorkoutExercise: Codable, Sendable, Equatable, Hashable, Identifia
         self.position = position
         self.exerciseId = exerciseId
         self.machineId = machineId
+        self.templateExerciseId = templateExerciseId
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.deletedAt = deletedAt
@@ -276,6 +309,7 @@ public struct WorkoutSet: Codable, Sendable, Equatable, Hashable, Identifiable {
     public var position: Int
     public var weight: Weight
     public var reps: Int
+    public var templateSlot: TemplateSlot?
     public var completedAt: Int64?
     public var createdAt: Int64
     public var updatedAt: Int64
@@ -288,6 +322,7 @@ public struct WorkoutSet: Codable, Sendable, Equatable, Hashable, Identifiable {
         position: Int,
         weight: Weight,
         reps: Int,
+        templateSlot: TemplateSlot? = nil,
         completedAt: Int64? = nil,
         createdAt: Int64,
         updatedAt: Int64,
@@ -299,6 +334,7 @@ public struct WorkoutSet: Codable, Sendable, Equatable, Hashable, Identifiable {
         self.position = position
         self.weight = weight
         self.reps = reps
+        self.templateSlot = templateSlot
         self.completedAt = completedAt
         self.createdAt = createdAt
         self.updatedAt = updatedAt

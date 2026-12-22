@@ -20,7 +20,7 @@ struct MigrationSnapshotTests {
             .filter { $0.pathExtension == "sqlite" }
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
-        #expect(!snapshots.isEmpty, "At least v1.sqlite snapshot must be committed in Fixtures/")
+        #expect(Set(snapshots.map(\.lastPathComponent)).isSuperset(of: ["v1.sqlite", "v2.sqlite", "v3.sqlite", "v4.sqlite", "v5.sqlite"]))
 
         for snapshotURL in snapshots {
             let tempURL = FileManager.default.temporaryDirectory
@@ -43,6 +43,10 @@ struct MigrationSnapshotTests {
 
                 let applied = try Migrations.migrator.appliedMigrations(db)
                 #expect(applied.contains(Migrations.v1Identifier))
+                #expect(applied.contains("v2_template_origin"))
+                #expect(applied.contains("v3_machine_exercise_and_set_targets"))
+                #expect(applied.contains("v4_template_machines"))
+                #expect(applied.contains("v5_workout_details"))
             }
 
             // Assert representative v1 data survived the upgrade intact.
@@ -55,20 +59,50 @@ struct MigrationSnapshotTests {
             let place = try store.fetchPlace(id: SampleData.homeGym.id)
             #expect(place == SampleData.homeGym)
 
-            let machine = try store.fetchMachine(id: SampleData.cornerRack.id)
-            #expect(machine == SampleData.cornerRack)
-
-            let template = try store.fetchTemplateAggregate(id: SampleData.pushTemplate.template.id)
-            #expect(template == SampleData.pushTemplate)
-
-            let workout = try store.fetchWorkoutAggregate(id: SampleData.completedWorkout.workout.id)
-            #expect(workout == SampleData.completedWorkout)
+            let hasDetails = snapshotURL.lastPathComponent == "v5.sqlite"
+            let hasMachines = hasDetails || snapshotURL.lastPathComponent == "v4.sqlite"
+            let hasTargets = hasMachines || snapshotURL.lastPathComponent == "v3.sqlite"
+            var machine = SampleData.cornerRack
+            var template = SampleData.pushTemplate
+            var expected = SampleData.completedWorkout
+            if snapshotURL.lastPathComponent != "v1.sqlite" {
+                expected.exercises[0].exercise.templateExerciseId = "tplex-1"
+            }
+            if hasDetails {
+                expected.workout.details = try JSONDecoder().decode(WorkoutDetails.self, from:
+                    Data(#"{"title":"Training","notes":"Synthetic","countsTowardGoals":false}"#.utf8))
+            }
+            if hasMachines {
+                template.exercises[0].machineByPlace = [SampleData.homeGym.id: machine.id]
+            }
+            if hasTargets {
+                machine.exerciseId = SampleData.builtInBench.id
+                template.exercises[0].setTargets = [
+                    SetTarget(reps: 10, weight: Weight(hundredths: 6000, unit: .lb)),
+                    SetTarget(reps: 8, weight: Weight(hundredths: 2925, unit: .kg)), SetTarget()
+                ]
+                for index in 0..<2 {
+                    let target = template.exercises[0].resolvedTargets[index]
+                    expected.exercises[0].sets[index].templateSlot = TemplateSlot(position: index, target: target)
+                }
+            } else {
+                let usage = try store.legacyMachineLifts(ownerId: SampleData.ownerId)
+                #expect(usage[machine.id] == [SampleData.builtInBench.id])
+            }
+            #expect(try store.fetchMachine(id: machine.id) == machine)
+            #expect(try store.fetchTemplateAggregate(id: template.template.id) == template)
+            #expect(try store.fetchWorkoutAggregate(id: expected.workout.id) == expected)
 
             let settings = try store.fetchSettings(ownerId: SampleData.ownerId)
             #expect(settings == SampleData.settings)
 
             let outbox = try store.fetchPendingOutbox(accountId: SampleData.ownerId)
-            #expect(outbox.count == 6)
+            #expect(outbox.count == (hasTargets ? 9 : 6) + (hasMachines ? 1 : 0))
+            // Pre-upgrade outbox bytes must remain decodable without the new keys.
+            let oldTemplate = try #require(outbox.first { $0.opId == "op-tpl-1" })
+            let oldMachine = try #require(outbox.first { $0.opId == "op-machine-1" })
+            #expect(try JSONDecoder().decode(TemplateAggregate.self, from: Data(oldTemplate.payload.utf8)) == SampleData.pushTemplate)
+            #expect(try JSONDecoder().decode(Machine.self, from: Data(oldMachine.payload.utf8)) == SampleData.cornerRack)
 
             let syncState = try store.fetchSyncState(accountId: SampleData.ownerId)
             #expect(syncState.pullCursor == 42)

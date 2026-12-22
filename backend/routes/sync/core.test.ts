@@ -295,6 +295,164 @@ describe("applyPushBatch", () => {
   });
 });
 
+describe("native payload compatibility", () => {
+  const ownerId = "user-a";
+  const timestamps = { createdAt: 1_000, updatedAt: 2_000 };
+  const exerciseId = "builtin:bench-press";
+  const machine = {
+    id: "machine-1",
+    ownerId,
+    placeId: "place-1",
+    name: "Bench station",
+    ...timestamps,
+  };
+  const template = {
+    id: "template-1",
+    ownerId,
+    name: "Upper body",
+    ...timestamps,
+  };
+  const exercise = {
+    id: "template-exercise-1",
+    ownerId,
+    templateId: template.id,
+    position: 0,
+    exerciseId,
+    setCount: 4,
+    targetReps: 10,
+    presetWeight: { hundredths: 4_500, unit: "lb" },
+    stickyNote: "Pause at the bottom",
+    ...timestamps,
+  };
+
+  const workout = {
+    id: "workout-1",
+    ownerId,
+    templateId: template.id,
+    placeId: machine.placeId,
+    status: "active",
+    startedAt: timestamps.createdAt,
+    ...timestamps,
+  };
+  const set = {
+    id: "set-1",
+    ownerId,
+    workoutExerciseId: "row-1",
+    position: 0,
+    weight: exercise.presetWeight,
+    reps: exercise.targetReps,
+    ...timestamps,
+  };
+
+  it.each([
+    {
+      format: "legacy",
+      machineDoc: machine,
+      workoutSet: set,
+      templateExercise: exercise,
+    },
+    {
+      format: "extended",
+      machineDoc: { ...machine, exerciseId },
+      workoutSet: {
+        ...set,
+        weight: { hundredths: 4_525, unit: "lb" },
+        reps: 8,
+        templateSlot: {
+          position: 0,
+          target: { reps: 8, weight: { hundredths: 4_525, unit: "lb" } },
+        },
+      },
+      templateExercise: {
+        ...exercise,
+        setTargets: [
+          { reps: 8, weight: { hundredths: 4_525, unit: "lb" } },
+          { reps: 10 },
+          { weight: { hundredths: 2_075, unit: "kg" } },
+          {},
+        ],
+      },
+    },
+  ])(
+    "round-trips $format machine, template and workout documents",
+    async ({ machineDoc, templateExercise, workoutSet }) => {
+      const store = new MemorySyncStore();
+      const templateDoc = { template, exercises: [templateExercise] };
+      const workoutDoc = {
+        workout,
+        exercises: [
+          {
+            exercise: {
+              id: set.workoutExerciseId,
+              ownerId,
+              workoutId: workout.id,
+              position: 0,
+              exerciseId,
+              machineId: machine.id,
+              templateExerciseId: exercise.id,
+              ...timestamps,
+            },
+            sets: [workoutSet],
+          },
+        ],
+      };
+      const parsed = parsePushRequestBody({
+        ops: [
+          {
+            opId: "op-machine",
+            aggregateType: "machine",
+            aggregateId: machine.id,
+            baseVersion: 0,
+            updatedAt: timestamps.updatedAt,
+            doc: machineDoc,
+          },
+          {
+            opId: "op-template",
+            aggregateType: "template",
+            aggregateId: template.id,
+            baseVersion: 0,
+            updatedAt: timestamps.updatedAt,
+            doc: templateDoc,
+          },
+          {
+            opId: "op-workout",
+            aggregateType: "workout",
+            aggregateId: workout.id,
+            baseVersion: 0,
+            updatedAt: timestamps.updatedAt,
+            doc: workoutDoc,
+          },
+        ],
+      });
+      if (!parsed.ok) throw new Error(parsed.error);
+
+      const push = await applyPushBatch(store, ownerId, parsed.value, 3_000);
+      expect(push.results.map((result) => result.status)).toEqual([
+        "applied",
+        "applied",
+        "applied",
+      ]);
+
+      const pull = await collectPullChanges(store, ownerId, 0);
+      expect(
+        pull.items.map(({ aggregateType, aggregateId, doc }) => ({
+          aggregateType,
+          aggregateId,
+          doc,
+        })),
+      ).toStrictEqual([
+        { aggregateType: "machine", aggregateId: machine.id, doc: machineDoc },
+        {
+          aggregateType: "template",
+          aggregateId: template.id,
+          doc: templateDoc,
+        },
+        { aggregateType: "workout", aggregateId: workout.id, doc: workoutDoc },
+      ]);
+    },
+  );
+});
+
 describe("collectPullChanges", () => {
   it("returns all items with seq > cursor sorted by seq, including tombstones", async () => {
     const store = new MemorySyncStore();

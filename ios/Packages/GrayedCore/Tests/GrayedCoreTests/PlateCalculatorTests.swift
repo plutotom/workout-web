@@ -225,3 +225,19 @@ struct PlateCompositionTests {
         #expect(PlateComposition.changePlateCount(counts, plateHundredths: 2500, delta: -1) == [4500: 1])
     }
 }
+
+extension PlateCalculatorSolverTests {
+    @Test func calculatorBarPicks() {
+        #expect(StandardPlates.barPresetsHundredths(for: .lb) == [0, 1500, 2500, 3500, 4500])
+        #expect(StandardPlates.barPresetsHundredths(for: .kg) == [0, 500, 1000, 1500, 2000])
+        var state = PlateComposition.createSession(targetHundredths: 9000, unit: .lb, barWeightHundredths: 4500)
+        state = PlateComposition.changingBar(in: state, to: 0)
+        #expect(state.draft == "90")
+        #expect(state.counts == [4500: 1])
+        state = PlateComposition.reduce(state, action: .setMode(.toWeight))
+        state = PlateComposition.changingBar(in: state, to: 2275)
+        #expect(state.counts == [4500: 1])
+        #expect(PlateComposition.sessionTotalHundredths(state) == 11275)
+        #expect(state.draft == "112.75")
+    }
+}

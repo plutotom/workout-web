@@ -1,0 +1,190 @@
+{
+  "cursor": 7,
+  "hasMore": false,
+  "items": [
+    {
+      "aggregateId": "user_one",
+      "aggregateType": "settings",
+      "doc": {
+        "barWeight": {
+          "hundredths": 4500,
+          "unit": "lb"
+        },
+        "createdAt": 1,
+        "defaultUnit": "lb",
+        "ownerId": "user_one",
+        "preferredView": "list",
+        "updatedAt": 1,
+        "weeklyGoal": 3
+      },
+      "seq": 1,
+      "updatedAt": 1,
+      "version": 1
+    },
+    {
+      "aggregateId": "00000000000000000000010001places",
+      "aggregateType": "place",
+      "doc": {
+        "createdAt": 1797140190334,
+        "id": "00000000000000000000010001places",
+        "isDefault": true,
+        "name": "Home",
+        "ownerId": "user_one",
+        "updatedAt": 1797140190334
+      },
+      "seq": 2,
+      "updatedAt": 1797140190334,
+      "version": 1
+    },
+    {
+      "aggregateId": "000000000000000000010003machines",
+      "aggregateType": "machine",
+      "doc": {
+        "createdAt": 1797140190334,
+        "exerciseId": "custom:00000000000010002customExercises",
+        "id": "000000000000000000010003machines",
+        "name": "Left",
+        "ownerId": "user_one",
+        "placeId": "00000000000000000000010001places",
+        "updatedAt": 1797140190334
+      },
+      "seq": 3,
+      "updatedAt": 1797140190334,
+      "version": 1
+    },
+    {
+      "aggregateId": "custom:00000000000010002customExercises",
+      "aggregateType": "exercise",
+      "doc": {
+        "createdAt": 1797140190334,
+        "id": "custom:00000000000010002customExercises",
+        "loadType": "weighted",
+        "muscleGroups": [
+          "legs"
+        ],
+        "name": "Belt squat",
+        "ownerId": "user_one",
+        "source": "custom",
+        "updatedAt": 1797140190334,
+        "usesBar": false
+      },
+      "seq": 4,
+      "updatedAt": 1797140190334,
+      "version": 1
+    },
+    {
+      "aggregateId": "0000000000010004workoutTemplates",
+      "aggregateType": "template",
+      "doc": {
+        "exercises": [
+          {
+            "createdAt": 1,
+            "exerciseId": "custom:00000000000010002customExercises",
+            "id": "000000000010006templateExercises",
+            "ownerId": "user_one",
+            "position": 0,
+            "setCount": 2,
+            "setTargets": [
+              {
+                "reps": 10,
+                "weight": {
+                  "hundredths": 4550,
+                  "unit": "lb"
+                }
+              },
+              {}
+            ],
+            "stickyNote": "Low pulley",
+            "templateId": "0000000000010004workoutTemplates",
+            "updatedAt": 3
+          }
+        ],
+        "template": {
+          "createdAt": 1,
+          "id": "0000000000010004workoutTemplates",
+          "name": "Lower",
+          "ownerId": "user_one",
+          "updatedAt": 3
+        }
+      },
+      "seq": 5,
+      "updatedAt": 3,
+      "version": 1
+    },
+    {
+      "aggregateId": "00000000000010007workoutSessions",
+      "aggregateType": "workout",
+      "doc": {
+        "exercises": [
+          {
+            "exercise": {
+              "createdAt": 10,
+              "exerciseId": "custom:00000000000010002customExercises",
+              "id": "0000000000010008sessionExercises",
+              "machineId": "000000000000000000010003machines",
+              "ownerId": "user_one",
+              "position": 0,
+              "updatedAt": 110,
+              "workoutId": "00000000000010007workoutSessions"
+            },
+            "sets": [
+              {
+                "completedAt": 110,
+                "createdAt": 10,
+                "id": "0000000000000000000000010009sets",
+                "ownerId": "user_one",
+                "position": 0,
+                "reps": 10,
+                "updatedAt": 110,
+                "weight": {
+                  "hundredths": 4550,
+                  "unit": "lb"
+                },
+                "workoutExerciseId": "0000000000010008sessionExercises"
+              }
+            ]
+          }
+        ],
+        "workout": {
+          "createdAt": 10,
+          "details": {},
+          "endedAt": 110,
+          "id": "00000000000010007workoutSessions",
+          "ownerId": "user_one",
+          "placeId": "00000000000000000000010001places",
+          "startedAt": 10,
+          "status": "completed",
+          "templateId": "0000000000010004workoutTemplates",
+          "updatedAt": 110
+        }
+      },
+      "seq": 6,
+      "updatedAt": 110,
+      "version": 1
+    },
+    {
+      "aggregateId": "00000000000010010workoutSessions",
+      "aggregateType": "workout",
+      "doc": {
+        "exercises": [],
+        "workout": {
+          "createdAt": 150,
+          "details": {
+            "countsTowardGoals": false,
+            "distanceMeters": 300,
+            "title": "Running"
+          },
+          "endedAt": 75150,
+          "id": "00000000000010010workoutSessions",
+          "ownerId": "user_one",
+          "startedAt": 150,
+          "status": "completed",
+          "updatedAt": 75150
+        }
+      },
+      "seq": 7,
+      "updatedAt": 75150,
+      "version": 1
+    }
+  ]
+}

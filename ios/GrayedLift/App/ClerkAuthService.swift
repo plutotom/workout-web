@@ -10,7 +10,7 @@ enum AuthConfigurationState: Sendable, Equatable {
 /// Bridges ClerkKit to `GrayedStore.BearerTokenProvider`.
 /// When `CLERK_PUBLISHABLE_KEY` is absent in `Secrets.xcconfig`, stays cleanly stubbed
 /// so local GRDB storage remains fully usable offline.
-final class ClerkAuthService: BearerTokenProvider, Sendable {
+final class ClerkAuthService: Sendable {
     let configurationState: AuthConfigurationState
 
     @MainActor
@@ -23,13 +23,16 @@ final class ClerkAuthService: BearerTokenProvider, Sendable {
         }
     }
 
-    func bearerToken() async throws -> String? {
-        guard configurationState == .configured else {
-            return nil
+    struct AccountToken: BearerTokenProvider {
+        let accountId: String
+
+        @MainActor
+        func bearerToken() async throws -> String? {
+            guard let session = Clerk.shared.session, session.user?.id == accountId else { return nil }
+            let token = try await session.getToken()
+            guard Clerk.shared.session?.id == session.id else { return nil }
+            return token
         }
-        return try await MainActor.run {
-            Clerk.shared
-        }.auth.getToken()
     }
 
     @MainActor

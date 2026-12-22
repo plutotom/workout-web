@@ -39,7 +39,7 @@ function tableNameFor(aggregateType: SyncAggregateType): NativeTableName {
   }
 }
 
-function makePushStore(ctx: MutationCtx): SyncPushStore {
+export function makePushStore(ctx: MutationCtx): SyncPushStore {
   return {
     async getAppliedOp(
       ownerId: string,
@@ -164,23 +164,15 @@ function makePullStore(ctx: QueryCtx): SyncPullStore {
   };
 }
 
+// WorkOS callers continue to use their original owner, resolved by subject only.
 export const resolveOwnerId = internalQuery({
-  args: {
-    email: v.optional(v.string()),
-    fallbackId: v.string(),
-  },
+  args: { subject: v.string(), fallbackId: v.string() },
   handler: async (ctx, args) => {
-    const normalizedEmail = args.email?.trim().toLowerCase();
-    if (normalizedEmail) {
-      const user = await ctx.db
-        .query("users")
-        .withIndex("by_email", (q) => q.eq("email", normalizedEmail))
-        .first();
-      if (user) {
-        return user._id;
-      }
-    }
-    return args.fallbackId;
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_workosId", (q) => q.eq("workosId", args.subject))
+      .unique();
+    return user?._id ?? args.fallbackId;
   },
 });
 

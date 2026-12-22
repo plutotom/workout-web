@@ -162,4 +162,32 @@ struct TransactionAtomicityTests {
         #expect(customEntry?.opId == "op-custom")
         #expect(try store.fetchAllOutbox().count == 1)
     }
+
+    @Test("failed discard-and-start leaves the original active workout intact")
+    func replaceActiveRollsBack() throws {
+        let db = try DatabaseManager.inMemory()
+        let store = GrayedStore(database: db)
+        let original = try store.activeOrNewWorkout(
+            ownerId: SampleData.ownerId,
+            accountId: SampleData.ownerId,
+            now: 1_000
+        )
+
+        #expect(throws: SimulatedFailure.crashMidTransaction) {
+            try store.replaceActiveWorkout(
+                ownerId: SampleData.ownerId,
+                accountId: SampleData.ownerId,
+                now: 2_000,
+                beforeNewInsert: { _ in
+                    throw SimulatedFailure.crashMidTransaction
+                }
+            )
+        }
+
+        let active = try store.fetchActiveWorkout(ownerId: SampleData.ownerId)
+        #expect(active?.workout.id == original.workout.id)
+        #expect(active?.workout.deletedAt == nil)
+        #expect(try store.fetchWorkouts(ownerId: SampleData.ownerId, includeDeleted: true).count == 1)
+        #expect(try store.fetchAllOutbox().count == 1)
+    }
 }

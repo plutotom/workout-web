@@ -45,8 +45,8 @@ public enum StandardPlates {
 
     public static func barPresetsHundredths(for unit: WeightUnit) -> [Int64] {
         switch unit {
-        case .lb: [4500, 3500, 1500]
-        case .kg: [2000, 1500, 1000]
+        case .lb: [0, 1500, 2500, 3500, 4500]
+        case .kg: [0, 500, 1000, 1500, 2000]
         }
     }
 }
@@ -407,6 +407,14 @@ public enum PlateComposition {
             ),
             unit: unit
         )
+    }
+
+    /// Keep the user's input fixed and recalculate the other side of the calculator.
+    public static func changingBar(in state: PlateSessionState, to hundredths: Int64) -> PlateSessionState {
+        var next = reduce(state, action: .selectBar(barHundredths: hundredths))
+        guard state.mode == .toPlates else { return next }
+        next.counts = [:]
+        return reduce(next, action: .setTargetDraft(state.draft))
     }
 
     public static func reduce(

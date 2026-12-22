@@ -179,6 +179,27 @@ public enum Migrations {
             }
         }
 
+        // A template may be reordered or contain the same lift more than once.
+        migrator.registerMigration("v2_template_origin") { db in
+            try db.alter(table: "workout_exercise") { $0.add(column: "templateExerciseId", .text) }
+        }
+
+        // Nullable for v1/v2 rows and pre-upgrade sync documents. GRDB encodes
+        // the ordered targets and the original slot as Codable JSON columns.
+        migrator.registerMigration("v3_machine_exercise_and_set_targets") { db in
+            try db.alter(table: "machine") { $0.add(column: "exerciseId", .text) }
+            try db.alter(table: "template_exercise") { $0.add(column: "setTargets", .text) }
+            try db.alter(table: "workout_set") { $0.add(column: "templateSlot", .text) }
+        }
+
+        migrator.registerMigration("v4_template_machines") { db in
+            try db.alter(table: "template_exercise") { $0.add(column: "machineByPlace", .text) }
+        }
+
+        migrator.registerMigration("v5_workout_details") { db in
+            try db.alter(table: "workout") { $0.add(column: "details", .text) }
+        }
+
         return migrator
     }
 }

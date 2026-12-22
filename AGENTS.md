@@ -68,3 +68,15 @@ staging still deploy from `main` / `staging` via `scripts/vercel-build.mjs`.
 Do not deploy Convex from this branch until cutover is planned.
 
 `pnpm sync:prod` / `pnpm sync:preview` push Convex environment variables.
+
+## Local TestFlight uploads
+
+On the maintainer Mac, `~/.local/bin/apple-testflight-local` can export a built
+`.xcarchive`, authenticate using the locally configured App Store Connect key,
+check signing capabilities, and upload an internal TestFlight build. Run
+`apple-testflight-local --help` for usage: `check <archive>` verifies without
+uploading; `upload <archive>` uploads. The helper is installed on that Mac, not
+in this repository. Follow this project's build, environment and release checks
+first; verify the commit, archive version and available build number. Upload
+only when requested, then verify Apple's upload and processing result. Never
+commit the private key or include it in a build.

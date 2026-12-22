@@ -28,14 +28,34 @@ npm-debug.log*
 !.env.example
 
 # Xcode / Swift (ios/)
+# Secrets and local config. Commit Base.xcconfig and *.xcconfig.example only.
 ios/Config/Secrets.xcconfig
+ios/**/Secrets.xcconfig
+*.xcconfig.local
+
+# Build products and user-specific Xcode state
 ios/**/.build/
 ios/**/DerivedData/
+DerivedData/
 ios/**/xcuserdata/
 ios/**/*.xcuserstate
 ios/**/.swiftpm/
 *.ipa
+*.dSYM
 *.dSYM.zip
+*.hmap
+*.moved-aside
+
+# Signing material. Never commit keys or profiles.
 *.p8
 *.p12
 *.mobileprovision
+*.cer
+AuthKey_*.p8
+
+# Local databases. The committed schema snapshot is the one exception.
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+!ios/Packages/GrayedStore/Tests/GrayedStoreTests/Fixtures/v*.sqlite

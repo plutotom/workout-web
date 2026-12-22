@@ -39,6 +39,13 @@ technique cues, session notes, set kinds, duplicate-template cleanup, web app,
 - List view only at first; Focus view designed later alongside the Watch.
 - Switching gyms mid-workout re-files the workout and only *suggests* the new
   gym's remembered values for empty sets.
+- Machine selection lives in the exercise options menu. Only an assigned
+  machine appears below the lift. A template exercise can have one explicit
+  default per gym. Workout changes are temporary unless saved as a default.
+  Named variants have distinct IDs within a gym. Match the lift
+  or a shared cable or Smith station. Legacy machines follow their usage
+  history until linked. Switching gyms clears the previous selection and applies only a valid
+  default for the destination gym. Neither switch replaces logged sets or typed drafts.
 - Remembered weights are computed from history (exercise + place + machine),
   never stored.
 - Rest timer is deferred; if built, one global duration with optional Live
@@ -66,17 +73,19 @@ sync per row. Built-in exercises ship in the app with stable ids
 exercise          id, source(builtin|custom), name, muscleGroups[], equipment,
                   usesBar, loadType(weighted|assisted|bodyweight), archivedAt
 place             id, name, isDefault, archivedAt
-machine           id, placeId, name, archivedAt
+machine           id, placeId, exerciseId?, name, archivedAt
 
 template          id, name
 template_exercise id, templateId, position, exerciseId,
-                  setCount, targetReps, presetWeight, presetUnit, stickyNote
+                  setCount, setTargets? [{reps?, weight?}], stickyNote,
+                  machineByPlace? {placeId: machineId},
+                  targetReps?, presetWeight?, presetUnit? (legacy defaults)
 
 workout           id, status(active|completed), startedAt, endedAt,
                   placeId?, templateId?
-workout_exercise  id, workoutId, position, exerciseId, machineId?
+workout_exercise  id, workoutId, position, exerciseId, machineId?, templateExerciseId?
 workout_set       id, workoutExerciseId, position, weight, unit, reps,
-                  completedAt?
+                  completedAt?, templateSlot? {position, target}
 
 settings          ownerId, defaultUnit, barWeight, barUnit, weeklyGoal,
                   preferredView
@@ -96,7 +105,12 @@ Rules:
 - Weights are fixed-point integers in hundredths plus the entered unit;
   convert only for display.
 - Template "last used" is derived from workouts.
-- Starting from a template copies its exercises/sets into the workout.
+- Starting from a template prefills each set with its reps and optional
+  weight in the entered unit. Missing slots inherit the old uniform defaults.
+- After finishing, optionally update logged slots on the source template.
+  Match the original template exercise ID and set index, skipping changed
+  targets, missing origins and extra sets. Keep skipped slots and notes.
+  The completed workout is already saved regardless of this choice.
 - A local edit and its outbox entry commit in one transaction.
 - Outbox only flushes entries whose `accountId` matches the signed-in user.
 

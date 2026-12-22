@@ -5,9 +5,15 @@ import {
   webhookApiVersionFrom,
 } from "./lib/polar_api_version";
 import { polar, syncUserPlanFromPolarEvent } from "./routes/billing/polar";
-import { pull as syncPull, push as syncPush } from "./routes/sync/http";
+import {
+  bootstrap,
+  pull as syncPull,
+  push as syncPush,
+} from "./routes/sync/http";
 
 const http = httpRouter();
+
+http.route({ path: "/sync/bootstrap", method: "POST", handler: bootstrap });
 
 http.route({
   path: "/sync/push",

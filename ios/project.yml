@@ -33,6 +33,10 @@ targets:
     configFiles:
       Debug: Config/Base.xcconfig
       Release: Config/Base.xcconfig
+    entitlements:
+      path: GrayedLift/Resources/GrayedLift.entitlements
+      properties:
+        com.apple.developer.applesignin: [Default]
     sources:
       - path: GrayedLift
         excludes:

@@ -51,31 +51,15 @@ public final class GrayedStore: Sendable {
         beforeOutboxCommit: ((Database) throws -> Void)?
     ) throws -> OutboxEntry {
         try database.writer.write { db in
-            let existingVersion = try Int.fetchOne(
-                db,
-                sql: "SELECT serverVersion FROM workout WHERE id = ?",
-                arguments: [aggregate.workout.id]
-            ) ?? 0
-            let effectiveBaseVersion = baseVersion ?? existingVersion
-
-            try Self.upsertWorkoutAggregate(aggregate, serverVersion: existingVersion, in: db)
-
-            if let hook = beforeOutboxCommit {
-                try hook(db)
-            }
-
-            let payload = try Self.encodeJSON(aggregate)
-            let entry = OutboxEntry(
-                opId: opId,
+            try Self.commitWorkoutAggregate(
+                aggregate,
                 accountId: accountId,
-                aggregateType: .workout,
-                aggregateId: aggregate.workout.id,
-                payload: payload,
-                baseVersion: effectiveBaseVersion,
-                createdAt: createdAt
+                opId: opId,
+                baseVersion: baseVersion,
+                createdAt: createdAt,
+                beforeOutboxCommit: beforeOutboxCommit,
+                in: db
             )
-            try entry.insert(db)
-            return entry
         }
     }
 
@@ -159,32 +143,45 @@ public final class GrayedStore: Sendable {
         beforeOutboxCommit: ((Database) throws -> Void)?
     ) throws -> OutboxEntry {
         try database.writer.write { db in
-            let existingVersion = try Int.fetchOne(
-                db,
-                sql: "SELECT serverVersion FROM template WHERE id = ?",
-                arguments: [aggregate.template.id]
-            ) ?? 0
-            let effectiveBaseVersion = baseVersion ?? existingVersion
-
-            try Self.upsertTemplateAggregate(aggregate, serverVersion: existingVersion, in: db)
-
-            if let hook = beforeOutboxCommit {
-                try hook(db)
-            }
-
-            let payload = try Self.encodeJSON(aggregate)
-            let entry = OutboxEntry(
-                opId: opId,
-                accountId: accountId,
-                aggregateType: .template,
-                aggregateId: aggregate.template.id,
-                payload: payload,
-                baseVersion: effectiveBaseVersion,
-                createdAt: createdAt
-            )
-            try entry.insert(db)
-            return entry
+            try Self.commitTemplate(aggregate, accountId: accountId, opId: opId, baseVersion: baseVersion,
+                                    createdAt: createdAt, beforeOutboxCommit: beforeOutboxCommit, in: db)
         }
+    }
+
+    static func commitTemplate(
+        _ aggregate: TemplateAggregate, accountId: String, opId: String = UUID().uuidString,
+        baseVersion: Int? = nil, createdAt: Int64, beforeOutboxCommit: ((Database) throws -> Void)? = nil,
+        in db: Database
+    ) throws -> OutboxEntry {
+        guard aggregate.template.ownerId == accountId,
+              aggregate.exercises.allSatisfy({ $0.ownerId == accountId }),
+              try TemplateRecord.fetchOne(db, key: aggregate.template.id).map({ $0.ownerId == accountId }) ?? true
+        else { throw WorkoutCommandError.wrongOwner }
+        let existingVersion = try Int.fetchOne(
+            db,
+            sql: "SELECT serverVersion FROM template WHERE id = ?",
+            arguments: [aggregate.template.id]
+        ) ?? 0
+        let effectiveBaseVersion = baseVersion ?? existingVersion
+
+        try Self.upsertTemplateAggregate(aggregate, serverVersion: existingVersion, in: db)
+
+        if let hook = beforeOutboxCommit {
+            try hook(db)
+        }
+
+        let payload = try Self.encodeJSON(aggregate)
+        let entry = OutboxEntry(
+            opId: opId,
+            accountId: accountId,
+            aggregateType: .template,
+            aggregateId: aggregate.template.id,
+            payload: payload,
+            baseVersion: effectiveBaseVersion,
+            createdAt: createdAt
+        )
+        try entry.insert(db)
+        return entry
     }
 
     public func fetchTemplateAggregate(id: String) throws -> TemplateAggregate? {
@@ -243,6 +240,15 @@ public final class GrayedStore: Sendable {
         }
     }
 
+    public func customExercises(ownerId: String) throws -> [Exercise] {
+        try database.reader.read { db in
+            try ExerciseRecord.fetchAll(db, sql: """
+                SELECT * FROM exercise WHERE ownerId = ? AND source = 'custom'
+                AND deletedAt IS NULL ORDER BY name COLLATE NOCASE
+                """, arguments: [ownerId]).map { try $0.toModel() }
+        }
+    }
+
     public func fetchExercise(id: String) throws -> Exercise? {
         try database.reader.read { db in
             try ExerciseRecord.fetchOne(db, key: id)?.toModel()
@@ -258,26 +264,47 @@ public final class GrayedStore: Sendable {
         createdAt: Int64 = GrayedStore.nowMilliseconds()
     ) throws -> OutboxEntry {
         try database.writer.write { db in
-            let existingVersion = try Int.fetchOne(
-                db,
-                sql: "SELECT serverVersion FROM place WHERE id = ?",
-                arguments: [place.id]
-            ) ?? 0
-            let record = PlaceRecord(from: place, serverVersion: existingVersion)
-            try record.save(db)
-
-            let entry = OutboxEntry(
-                opId: opId,
-                accountId: accountId,
-                aggregateType: .place,
-                aggregateId: place.id,
-                payload: try Self.encodeJSON(place),
-                baseVersion: baseVersion ?? existingVersion,
-                createdAt: createdAt
-            )
-            try entry.insert(db)
-            return entry
+            guard place.ownerId == accountId,
+                  try PlaceRecord.fetchOne(db, key: place.id).map({ $0.ownerId == accountId }) ?? true
+            else { throw WorkoutCommandError.wrongOwner }
+            if place.isDefault {
+                let defaults = try PlaceRecord.fetchAll(db,
+                    sql: "SELECT * FROM place WHERE ownerId = ? AND isDefault AND id != ? AND deletedAt IS NULL",
+                    arguments: [accountId, place.id])
+                for record in defaults {
+                    var old = record.toModel()
+                    old.isDefault = false
+                    old.updatedAt = place.updatedAt
+                    _ = try Self.commitPlace(old, createdAt: createdAt, in: db)
+                }
+            }
+            return try Self.commitPlace(place, opId: opId, baseVersion: baseVersion, createdAt: createdAt, in: db)
         }
+    }
+
+    private static func commitPlace(
+        _ place: Place, opId: String = UUID().uuidString, baseVersion: Int? = nil,
+        createdAt: Int64, in db: Database
+    ) throws -> OutboxEntry {
+        let existingVersion = try Int.fetchOne(
+            db,
+            sql: "SELECT serverVersion FROM place WHERE id = ?",
+            arguments: [place.id]
+        ) ?? 0
+        let record = PlaceRecord(from: place, serverVersion: existingVersion)
+        try record.save(db)
+
+        let entry = OutboxEntry(
+            opId: opId,
+            accountId: place.ownerId,
+            aggregateType: .place,
+            aggregateId: place.id,
+            payload: try Self.encodeJSON(place),
+            baseVersion: baseVersion ?? existingVersion,
+            createdAt: createdAt
+        )
+        try entry.insert(db)
+        return entry
     }
 
     public func fetchPlace(id: String) throws -> Place? {
@@ -295,26 +322,39 @@ public final class GrayedStore: Sendable {
         createdAt: Int64 = GrayedStore.nowMilliseconds()
     ) throws -> OutboxEntry {
         try database.writer.write { db in
-            let existingVersion = try Int.fetchOne(
-                db,
-                sql: "SELECT serverVersion FROM machine WHERE id = ?",
-                arguments: [machine.id]
-            ) ?? 0
-            let record = MachineRecord(from: machine, serverVersion: existingVersion)
-            try record.save(db)
-
-            let entry = OutboxEntry(
-                opId: opId,
-                accountId: accountId,
-                aggregateType: .machine,
-                aggregateId: machine.id,
-                payload: try Self.encodeJSON(machine),
-                baseVersion: baseVersion ?? existingVersion,
-                createdAt: createdAt
-            )
-            try entry.insert(db)
-            return entry
+            try Self.commitMachine(machine, accountId: accountId, opId: opId, baseVersion: baseVersion,
+                                   createdAt: createdAt, in: db)
         }
+    }
+
+    static func commitMachine(
+        _ machine: Machine, accountId: String, opId: String = UUID().uuidString,
+        baseVersion: Int? = nil, createdAt: Int64, in db: Database
+    ) throws -> OutboxEntry {
+        guard machine.ownerId == accountId,
+              try MachineRecord.fetchOne(db, key: machine.id).map({ $0.ownerId == accountId }) ?? true,
+              let gym = try PlaceRecord.fetchOne(db, key: machine.placeId),
+              gym.ownerId == accountId, gym.deletedAt == nil, gym.archivedAt == nil
+        else { throw WorkoutCommandError.wrongOwner }
+        let existingVersion = try Int.fetchOne(
+            db,
+            sql: "SELECT serverVersion FROM machine WHERE id = ?",
+            arguments: [machine.id]
+        ) ?? 0
+        let record = MachineRecord(from: machine, serverVersion: existingVersion)
+        try record.save(db)
+
+        let entry = OutboxEntry(
+            opId: opId,
+            accountId: accountId,
+            aggregateType: .machine,
+            aggregateId: machine.id,
+            payload: try Self.encodeJSON(machine),
+            baseVersion: baseVersion ?? existingVersion,
+            createdAt: createdAt
+        )
+        try entry.insert(db)
+        return entry
     }
 
     public func fetchMachine(id: String) throws -> Machine? {
@@ -332,6 +372,7 @@ public final class GrayedStore: Sendable {
         createdAt: Int64 = GrayedStore.nowMilliseconds()
     ) throws -> OutboxEntry {
         try database.writer.write { db in
+            guard settings.ownerId == accountId else { throw WorkoutCommandError.wrongOwner }
             let existingVersion = try Int.fetchOne(
                 db,
                 sql: "SELECT serverVersion FROM settings WHERE ownerId = ?",
@@ -362,12 +403,12 @@ public final class GrayedStore: Sendable {
 
     // MARK: - Outbox & Sync State Reads
 
-    public func fetchPendingOutbox(accountId: String) throws -> [OutboxEntry] {
+    public func fetchPendingOutbox(accountId: String, limit: Int = -1) throws -> [OutboxEntry] {
         try database.reader.read { db in
             try OutboxEntry.fetchAll(
                 db,
-                sql: "SELECT * FROM outbox WHERE accountId = ? ORDER BY createdAt ASC, rowid ASC",
-                arguments: [accountId]
+                sql: "SELECT * FROM outbox WHERE accountId = ? ORDER BY createdAt ASC, rowid ASC LIMIT ?",
+                arguments: [accountId, limit]
             )
         }
     }
@@ -387,6 +428,43 @@ public final class GrayedStore: Sendable {
 
     // MARK: - Internal Aggregate Upsert Helpers (shared with PullApplier)
 
+    static func commitWorkoutAggregate(
+        _ aggregate: WorkoutAggregate,
+        accountId: String,
+        opId: String,
+        baseVersion: Int?,
+        createdAt: Int64,
+        beforeOutboxCommit: ((Database) throws -> Void)?,
+        in db: Database
+    ) throws -> OutboxEntry {
+        guard aggregate.workout.ownerId == accountId,
+              aggregate.exercises.allSatisfy({ row in
+                  row.exercise.ownerId == accountId && row.sets.allSatisfy { $0.ownerId == accountId }
+              }),
+              try WorkoutRecord.fetchOne(db, key: aggregate.workout.id).map({ $0.ownerId == accountId }) ?? true
+        else { throw WorkoutCommandError.wrongOwner }
+        let existingVersion = try Int.fetchOne(
+            db,
+            sql: "SELECT serverVersion FROM workout WHERE id = ?",
+            arguments: [aggregate.workout.id]
+        ) ?? 0
+        try upsertWorkoutAggregate(aggregate, serverVersion: existingVersion, in: db)
+        if let beforeOutboxCommit {
+            try beforeOutboxCommit(db)
+        }
+        let entry = OutboxEntry(
+            opId: opId,
+            accountId: accountId,
+            aggregateType: .workout,
+            aggregateId: aggregate.workout.id,
+            payload: try encodeJSON(aggregate),
+            baseVersion: baseVersion ?? existingVersion,
+            createdAt: createdAt
+        )
+        try entry.insert(db)
+        return entry
+    }
+
     static func upsertWorkoutAggregate(_ aggregate: WorkoutAggregate, serverVersion: Int, in db: Database) throws {
         let workoutRecord = WorkoutRecord(from: aggregate.workout, serverVersion: serverVersion)
         try workoutRecord.save(db)
@@ -400,12 +478,12 @@ public final class GrayedStore: Sendable {
             guard exAgg.exercise.workoutId == aggregate.workout.id else {
                 throw StoreError.invalidAggregate("workout_exercise.workoutId mismatch")
             }
-            try WorkoutExerciseRecord(from: exAgg.exercise).save(db)
+            try WorkoutExerciseRecord(from: exAgg.exercise).insert(db)
             for set in exAgg.sets {
                 guard set.workoutExerciseId == exAgg.exercise.id else {
                     throw StoreError.invalidAggregate("workout_set.workoutExerciseId mismatch")
                 }
-                try WorkoutSetRecord(from: set).save(db)
+                try WorkoutSetRecord(from: set).insert(db)
             }
         }
     }
@@ -422,11 +500,11 @@ public final class GrayedStore: Sendable {
             guard ex.templateId == aggregate.template.id else {
                 throw StoreError.invalidAggregate("template_exercise.templateId mismatch")
             }
-            try TemplateExerciseRecord(from: ex).save(db)
+            try TemplateExerciseRecord(from: ex).insert(db)
         }
     }
 
-    private static func hydrateWorkoutAggregate(_ workoutRecord: WorkoutRecord, in db: Database) throws -> WorkoutAggregate {
+    static func hydrateWorkoutAggregate(_ workoutRecord: WorkoutRecord, in db: Database) throws -> WorkoutAggregate {
         let exerciseRecords = try WorkoutExerciseRecord.fetchAll(
             db,
             sql: "SELECT * FROM workout_exercise WHERE workoutId = ? ORDER BY position ASC",
@@ -446,7 +524,7 @@ public final class GrayedStore: Sendable {
         return WorkoutAggregate(workout: workoutRecord.toModel(), exercises: exercises)
     }
 
-    private static func hydrateTemplateAggregate(_ templateRecord: TemplateRecord, in db: Database) throws -> TemplateAggregate {
+    static func hydrateTemplateAggregate(_ templateRecord: TemplateRecord, in db: Database) throws -> TemplateAggregate {
         let exercises = try TemplateExerciseRecord.fetchAll(
             db,
             sql: "SELECT * FROM template_exercise WHERE templateId = ? ORDER BY position ASC",

@@ -13,7 +13,14 @@ public enum PullApplier {
     ) throws {
         try database.writer.write { db in
             for item in response.items {
-                try applyItem(item, in: db)
+                // A user may have edited the same row while the request was in flight.
+                // Roll back this page (including its cursor) and flush that edit first.
+                if try OutboxEntry.filter(Column("accountId") == accountId &&
+                    Column("aggregateId") == item.aggregateId &&
+                    Column("aggregateType") == item.aggregateType.rawValue).fetchCount(db) > 0 {
+                    throw SyncTransportError.pendingChanges
+                }
+                try applyItem(item, accountId: accountId, in: db)
             }
 
             let existing = try SyncStateRecord.fetchOne(db, key: accountId)
@@ -27,10 +34,13 @@ public enum PullApplier {
         }
     }
 
-    private static func applyItem(_ item: SyncPullItem, in db: Database) throws {
+    private static func applyItem(_ item: SyncPullItem, accountId: String, in db: Database) throws {
         switch item.aggregateType {
         case .workout:
             var aggregate = try item.doc.decode(WorkoutAggregate.self)
+            guard aggregate.workout.id == item.aggregateId, aggregate.workout.ownerId == accountId,
+                  aggregate.exercises.allSatisfy({ $0.exercise.ownerId == accountId &&
+                      $0.sets.allSatisfy { $0.ownerId == accountId } }) else { throw SyncTransportError.invalidResponse }
             if let deletedAt = item.deletedAt, aggregate.workout.deletedAt == nil {
                 aggregate.workout.deletedAt = deletedAt
             }
@@ -38,6 +48,8 @@ public enum PullApplier {
 
         case .template:
             var aggregate = try item.doc.decode(TemplateAggregate.self)
+            guard aggregate.template.id == item.aggregateId, aggregate.template.ownerId == accountId,
+                  aggregate.exercises.allSatisfy({ $0.ownerId == accountId }) else { throw SyncTransportError.invalidResponse }
             if let deletedAt = item.deletedAt, aggregate.template.deletedAt == nil {
                 aggregate.template.deletedAt = deletedAt
             }
@@ -45,6 +57,7 @@ public enum PullApplier {
 
         case .exercise:
             var exercise = try item.doc.decode(Exercise.self)
+            guard exercise.id == item.aggregateId, exercise.ownerId == accountId else { throw SyncTransportError.invalidResponse }
             if let deletedAt = item.deletedAt, exercise.deletedAt == nil {
                 exercise.deletedAt = deletedAt
             }
@@ -52,6 +65,7 @@ public enum PullApplier {
 
         case .place:
             var place = try item.doc.decode(Place.self)
+            guard place.id == item.aggregateId, place.ownerId == accountId else { throw SyncTransportError.invalidResponse }
             if let deletedAt = item.deletedAt, place.deletedAt == nil {
                 place.deletedAt = deletedAt
             }
@@ -59,6 +73,7 @@ public enum PullApplier {
 
         case .machine:
             var machine = try item.doc.decode(Machine.self)
+            guard machine.id == item.aggregateId, machine.ownerId == accountId else { throw SyncTransportError.invalidResponse }
             if let deletedAt = item.deletedAt, machine.deletedAt == nil {
                 machine.deletedAt = deletedAt
             }
@@ -66,6 +81,7 @@ public enum PullApplier {
 
         case .settings:
             var settings = try item.doc.decode(UserSettings.self)
+            guard settings.ownerId == item.aggregateId, settings.ownerId == accountId else { throw SyncTransportError.invalidResponse }
             if let deletedAt = item.deletedAt, settings.deletedAt == nil {
                 settings.deletedAt = deletedAt
             }
@@ -100,6 +116,7 @@ public struct SyncPullSummary: Sendable, Equatable {
 
 /// Coordinates account-scoped outbox flushing and pull application over `SyncTransport`.
 public final class SyncEngine: Sendable {
+    private static let batchSize = 100
     public let store: GrayedStore
     public let transport: any SyncTransport
 
@@ -108,10 +125,10 @@ public final class SyncEngine: Sendable {
         self.transport = transport
     }
 
-    /// Flushes only outbox entries belonging to `accountId`.
+    /// Flushes one bounded batch belonging to `accountId`.
     /// Leaves entries for any other account untouched.
     public func flushOutbox(accountId: String) async throws -> SyncFlushSummary {
-        let pending = try store.fetchPendingOutbox(accountId: accountId)
+        let pending = try store.fetchPendingOutbox(accountId: accountId, limit: Self.batchSize)
         guard !pending.isEmpty else {
             return SyncFlushSummary(attemptedCount: 0, acknowledgedCount: 0, results: [])
         }
@@ -128,9 +145,18 @@ public final class SyncEngine: Sendable {
             throw error
         }
 
-        let acknowledgedById = Dictionary(uniqueKeysWithValues: response.results.map { ($0.opId, $0) })
+        var acknowledgedById: [String: SyncPushResult] = [:]
+        for result in response.results {
+            guard acknowledgedById.updateValue(result, forKey: result.opId) == nil else {
+                throw SyncTransportError.invalidResponse
+            }
+        }
+        guard pending.allSatisfy({ entry in
+            let result = acknowledgedById[entry.opId]
+            return result?.aggregateType == entry.aggregateType && result?.aggregateId == entry.aggregateId
+        }), pending.count == response.results.count else { throw SyncTransportError.invalidResponse }
 
-        try await store.database.writer.write { db in
+        try await store.database.writer.write { [acknowledgedById] db in
             for entry in pending {
                 guard let result = acknowledgedById[entry.opId] else { continue }
                 try db.execute(
@@ -185,7 +211,15 @@ public final class SyncEngine: Sendable {
 
     /// Standard sync cycle: push local pending ops, then pull server changes.
     public func sync(accountId: String) async throws -> (flush: SyncFlushSummary, pull: SyncPullSummary) {
-        let flushSummary = try await flushOutbox(accountId: accountId)
+        var flushSummary = SyncFlushSummary(attemptedCount: 0, acknowledgedCount: 0, results: [])
+        while true {
+            try Task.checkCancellation()
+            let page = try await flushOutbox(accountId: accountId)
+            flushSummary.results += page.results
+            flushSummary.attemptedCount += page.attemptedCount
+            flushSummary.acknowledgedCount += page.acknowledgedCount
+            if page.attemptedCount < Self.batchSize { break }
+        }
         let pullSummary = try await pull(accountId: accountId)
         return (flushSummary, pullSummary)
     }

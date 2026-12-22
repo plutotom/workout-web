@@ -36,6 +36,9 @@ importers:
       '@types/node':
         specifier: ^20
         version: 20.19.43
+      convex-test:
+        specifier: ^0.0.54
+        version: 0.0.54(convex@1.42.0(react@19.2.3))
       eslint:
         specifier: ^9
         version: 9.39.4(jiti@2.7.0)
@@ -826,6 +829,11 @@ packages:
         optional: true
       zod:
         optional: true
+
+  convex-test@0.0.54:
+    resolution: {integrity: sha512-C0v2SQcuxrELAJRNzE6fQ686XDPor7UFoC22jcoJXeCRqhLo8ZIMZ4jyUHoo1UdAL2enCb0AbiprCVpLDN8u9Q==}
+    peerDependencies:
+      convex: ^1.32.0
 
   convex@1.42.0:
     resolution: {integrity: sha512-KS1U+YkE7N7jDfucPW28iNehnb9/N5n9RJmdAFNdPIHTeNpbLKNqk1pJHp4ajHyMBAhGmri8Z4S1lc1LjliZWQ==}
@@ -2174,6 +2182,10 @@ snapshots:
       react: 19.2.3
       typescript: 5.9.3
       zod: 3.25.76
+
+  convex-test@0.0.54(convex@1.42.0(react@19.2.3)):
+    dependencies:
+      convex: 1.42.0(react@19.2.3)
 
   convex@1.42.0(react@19.2.3):
     dependencies:

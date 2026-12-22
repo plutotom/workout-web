@@ -25,6 +25,22 @@ function defineSyncedDocTable() {
 }
 
 export const nativeSyncTables = {
+  nativeAccountLinks: defineTable({
+    identity: v.string(),
+    userId: v.id("users"),
+    stage: v.union(
+      v.literal("places"),
+      v.literal("machines"),
+      v.literal("customExercises"),
+      v.literal("workoutTemplates"),
+      v.literal("workoutSessions"),
+      v.literal("done"),
+    ),
+    cursor: v.union(v.string(), v.null()),
+  })
+    .index("by_identity", ["identity"])
+    .index("by_user", ["userId"]),
+
   nativeWorkouts: defineSyncedDocTable(),
   nativeTemplates: defineSyncedDocTable(),
   nativeExercises: defineSyncedDocTable(),

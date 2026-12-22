@@ -31,6 +31,40 @@ public struct RememberedSet: Codable, Sendable, Equatable, Hashable {
 /// Pure remembered-weight selection from workout history.
 /// Remembered weights are always computed from completed history — never stored separately.
 public enum RememberedWeightSelector {
+    /// Rank usable sets by machine, gym, then completion time. A partial draft belongs to the user.
+    public static func suggestion(
+        in history: [WorkoutAggregate], workout: Workout, section: WorkoutExerciseAggregate,
+        defaultPlaceId: String?, hasDraft: Bool
+    ) -> RememberedSet? {
+        guard !hasDraft, workout.status == .active, workout.deletedAt == nil,
+              section.exercise.workoutId == workout.id, section.exercise.ownerId == workout.ownerId
+        else { return nil }
+        var best: (tier: Int, timestamp: Int64, set: RememberedSet)?
+        for item in history {
+            let past = item.workout
+            guard past.ownerId == workout.ownerId, past.status == .completed, past.deletedAt == nil else { continue }
+            let local = matchesPlace(workoutPlaceId: past.placeId, targetPlaceId: workout.placeId,
+                                     defaultPlaceId: defaultPlaceId)
+            let timestamp = past.endedAt ?? past.startedAt
+            for row in item.exercises where row.exercise.deletedAt == nil
+                && row.exercise.exerciseId == section.exercise.exerciseId && row.exercise.ownerId == workout.ownerId {
+                let exact = section.exercise.machineId != nil && row.exercise.machineId == section.exercise.machineId
+                let tier = local ? (exact ? 2 : 1) : 0
+                for set in row.sets {
+                    guard set.ownerId == workout.ownerId, set.deletedAt == nil, let completed = set.completedAt,
+                          (1...999).contains(set.reps), (0...WeightInput.maximumHundredths).contains(set.weight.hundredths)
+                    else { continue }
+                    let candidate = RememberedSet(workoutId: past.id, workoutExerciseId: row.exercise.id,
+                        setId: set.id, position: set.position, weight: set.weight, reps: set.reps, completedAt: completed)
+                    if let best, tier < best.tier || (tier == best.tier &&
+                        !isNewer(candidate: (timestamp, candidate), than: (best.timestamp, best.set))) { continue }
+                    best = (tier, timestamp, candidate)
+                }
+            }
+        }
+        return best?.set
+    }
+
     /// Selects the single latest completed set for `(exerciseId, placeId, machineId)`.
     ///
     /// - Parameters:

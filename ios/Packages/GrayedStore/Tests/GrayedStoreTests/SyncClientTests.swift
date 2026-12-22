@@ -39,6 +39,24 @@ struct SyncClientTests {
         return URLSession(configuration: config)
     }
 
+    @Test("Account import sends only the bearer token and reads the server-owned cursor status")
+    func bootstrap() async throws {
+        let transport = URLSessionSyncTransport(
+            baseURL: URL(string: "https://example.convex.site")!,
+            tokenProvider: StaticTokenProvider(token: "synthetic"),
+            session: makeSession()
+        )
+        StubURLProtocol.handler = { request in
+            #expect(request.httpMethod == "POST")
+            #expect(request.url?.absoluteString == "https://example.convex.site/sync/bootstrap")
+            #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer synthetic")
+            #expect(request.httpBody == nil)
+            let http = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+            return (http, Data(#"{"status":"more"}"#.utf8))
+        }
+        #expect(try await transport.importPage() == .more)
+    }
+
     @Test("POST /sync/push sends bearer token and decodes results")
     func pushRequest() async throws {
         let baseURL = URL(string: "https://example.convex.site")!

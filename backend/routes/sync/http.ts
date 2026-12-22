@@ -1,4 +1,4 @@
-import { makeFunctionReference } from "convex/server";
+import { makeFunctionReference, type UserIdentity } from "convex/server";
 
 import { httpAction } from "../../_generated/server";
 import {
@@ -11,7 +11,7 @@ import {
 
 const resolveOwnerIdRef = makeFunctionReference<
   "query",
-  { email?: string; fallbackId: string },
+  { subject: string; fallbackId: string },
   string
 >("routes/sync/store:resolveOwnerId");
 
@@ -32,9 +32,36 @@ function jsonResponse(body: unknown, status = 200): Response {
     status,
     headers: {
       "Content-Type": "application/json",
+      "Cache-Control": "private, no-store",
     },
   });
 }
+
+const importRef = makeFunctionReference<
+  "mutation",
+  { identity: string; subject: string; email: string },
+  { status: string }
+>("routes/sync/legacy:importPage");
+
+function isClerk(identity: UserIdentity) {
+  const issuer = process.env.CLERK_JWT_ISSUER_DOMAIN?.trim().replace(/\/$/, "");
+  return !!issuer && identity.issuer.replace(/\/$/, "") === issuer;
+}
+
+export const bootstrap = httpAction(async (ctx) => {
+  const identity = await ctx.auth.getUserIdentity();
+  if (!identity || !isClerk(identity))
+    return jsonResponse({ error: "Unauthorized" }, 401);
+  const email = identity.email?.trim().toLowerCase();
+  if (!email || identity.emailVerified !== true)
+    return jsonResponse({ error: "Verified email required" }, 403);
+  const result = await ctx.runMutation(importRef, {
+    identity: identity.tokenIdentifier,
+    subject: identity.subject,
+    email,
+  });
+  return jsonResponse(result);
+});
 
 export const push = httpAction(async (ctx, request) => {
   const identity = await ctx.auth.getUserIdentity();
@@ -54,10 +81,12 @@ export const push = httpAction(async (ctx, request) => {
     return jsonResponse({ error: parsed.error }, 400);
   }
 
-  const ownerId = await ctx.runQuery(resolveOwnerIdRef, {
-    ...(identity.email ? { email: identity.email } : {}),
-    fallbackId: identity.tokenIdentifier,
-  });
+  const ownerId = isClerk(identity)
+    ? identity.tokenIdentifier
+    : await ctx.runQuery(resolveOwnerIdRef, {
+        subject: identity.subject,
+        fallbackId: identity.tokenIdentifier,
+      });
 
   const result = await ctx.runMutation(applyPushRef, {
     ownerId,
@@ -89,10 +118,12 @@ export const pull = httpAction(async (ctx, request) => {
     limit = parsedLimit;
   }
 
-  const ownerId = await ctx.runQuery(resolveOwnerIdRef, {
-    ...(identity.email ? { email: identity.email } : {}),
-    fallbackId: identity.tokenIdentifier,
-  });
+  const ownerId = isClerk(identity)
+    ? identity.tokenIdentifier
+    : await ctx.runQuery(resolveOwnerIdRef, {
+        subject: identity.subject,
+        fallbackId: identity.tokenIdentifier,
+      });
 
   const result = await ctx.runQuery(readPullRef, {
     ownerId,

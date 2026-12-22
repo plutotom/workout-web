@@ -103,6 +103,7 @@ struct MachineRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
     var id: String
     var ownerId: String
     var placeId: String
+    var exerciseId: String?
     var name: String
     var archivedAt: Int64?
     var createdAt: Int64
@@ -114,6 +115,7 @@ struct MachineRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
         self.id = model.id
         self.ownerId = model.ownerId
         self.placeId = model.placeId
+        self.exerciseId = model.exerciseId
         self.name = model.name
         self.archivedAt = model.archivedAt
         self.createdAt = model.createdAt
@@ -127,6 +129,7 @@ struct MachineRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
             id: id,
             ownerId: ownerId,
             placeId: placeId,
+            exerciseId: exerciseId,
             name: name,
             archivedAt: archivedAt,
             createdAt: createdAt,
@@ -179,6 +182,8 @@ struct TemplateExerciseRecord: Codable, FetchableRecord, PersistableRecord, Send
     var exerciseId: String
     var setCount: Int
     var targetReps: Int?
+    var setTargets: [SetTarget]?
+    var machineByPlace: [String: String]?
     var presetWeight: Int64?
     var presetUnit: String?
     var stickyNote: String?
@@ -194,6 +199,8 @@ struct TemplateExerciseRecord: Codable, FetchableRecord, PersistableRecord, Send
         self.exerciseId = model.exerciseId
         self.setCount = model.setCount
         self.targetReps = model.targetReps
+        self.setTargets = model.setTargets
+        self.machineByPlace = model.machineByPlace
         self.presetWeight = model.presetWeight?.hundredths
         self.presetUnit = model.presetWeight?.unit.rawValue
         self.stickyNote = model.stickyNote
@@ -217,6 +224,8 @@ struct TemplateExerciseRecord: Codable, FetchableRecord, PersistableRecord, Send
             exerciseId: exerciseId,
             setCount: setCount,
             targetReps: targetReps,
+            setTargets: setTargets,
+            machineByPlace: machineByPlace,
             presetWeight: preset,
             stickyNote: stickyNote,
             createdAt: createdAt,
@@ -231,6 +240,7 @@ struct WorkoutRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
 
     var id: String
     var ownerId: String
+    var details: WorkoutDetails?
     var status: String
     var startedAt: Int64
     var endedAt: Int64?
@@ -244,6 +254,7 @@ struct WorkoutRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
     init(from model: Workout, serverVersion: Int = 0) {
         self.id = model.id
         self.ownerId = model.ownerId
+        self.details = model.details
         self.status = model.status.rawValue
         self.startedAt = model.startedAt
         self.endedAt = model.endedAt
@@ -260,6 +271,7 @@ struct WorkoutRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
             id: id,
             ownerId: ownerId,
             status: WorkoutStatus(rawValue: status) ?? .completed,
+            details: details,
             startedAt: startedAt,
             endedAt: endedAt,
             placeId: placeId,
@@ -280,6 +292,7 @@ struct WorkoutExerciseRecord: Codable, FetchableRecord, PersistableRecord, Senda
     var position: Int
     var exerciseId: String
     var machineId: String?
+    var templateExerciseId: String?
     var createdAt: Int64
     var updatedAt: Int64
     var deletedAt: Int64?
@@ -291,6 +304,7 @@ struct WorkoutExerciseRecord: Codable, FetchableRecord, PersistableRecord, Senda
         self.position = model.position
         self.exerciseId = model.exerciseId
         self.machineId = model.machineId
+        self.templateExerciseId = model.templateExerciseId
         self.createdAt = model.createdAt
         self.updatedAt = model.updatedAt
         self.deletedAt = model.deletedAt
@@ -304,6 +318,7 @@ struct WorkoutExerciseRecord: Codable, FetchableRecord, PersistableRecord, Senda
             position: position,
             exerciseId: exerciseId,
             machineId: machineId,
+            templateExerciseId: templateExerciseId,
             createdAt: createdAt,
             updatedAt: updatedAt,
             deletedAt: deletedAt
@@ -321,6 +336,7 @@ struct WorkoutSetRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
     var weight: Int64
     var unit: String
     var reps: Int
+    var templateSlot: TemplateSlot?
     var completedAt: Int64?
     var createdAt: Int64
     var updatedAt: Int64
@@ -334,6 +350,7 @@ struct WorkoutSetRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
         self.weight = model.weight.hundredths
         self.unit = model.weight.unit.rawValue
         self.reps = model.reps
+        self.templateSlot = model.templateSlot
         self.completedAt = model.completedAt
         self.createdAt = model.createdAt
         self.updatedAt = model.updatedAt
@@ -348,6 +365,7 @@ struct WorkoutSetRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
             position: position,
             weight: Weight(hundredths: weight, unit: WeightUnit(rawValue: unit) ?? .lb),
             reps: reps,
+            templateSlot: templateSlot,
             completedAt: completedAt,
             createdAt: createdAt,
             updatedAt: updatedAt,

@@ -187,9 +187,16 @@ public struct SyncPullResponse: Codable, Sendable, Equatable {
 public enum SyncTransportError: Error, Sendable, Equatable {
     case unauthenticated
     case unauthorized
+    case pendingChanges
     case invalidURL
     case invalidResponse
     case httpError(statusCode: Int, body: String)
+}
+
+public enum LegacyImportStatus: String, Decodable, Sendable {
+    case more, ready
+    case noMatch = "no_match"
+    case needsReview = "needs_review"
 }
 
 public protocol BearerTokenProvider: Sendable {
@@ -226,6 +233,18 @@ public final class URLSessionSyncTransport: SyncTransport, Sendable {
         self.pullPath = pullPath
     }
 
+    /// Convex owns the import cursor. A failed request can be retried without
+    /// asking the client to remember or supply an owner or email address.
+    public func importPage() async throws -> LegacyImportStatus {
+        struct Result: Decodable { let status: LegacyImportStatus }
+        let token = try await requireToken()
+        var request = URLRequest(url: baseURL.appendingPathComponent("sync/bootstrap"))
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let data = try await perform(request)
+        return try JSONDecoder().decode(Result.self, from: data).status
+    }
+
     public func push(_ request: SyncPushRequest) async throws -> SyncPushResponse {
         let token = try await requireToken()
         let url = baseURL.appendingPathComponent(pushPath)
@@ -251,7 +270,7 @@ public final class URLSessionSyncTransport: SyncTransport, Sendable {
             throw SyncTransportError.invalidURL
         }
 
-        var urlRequest = URLRequest(url: url)
+        var urlRequest = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
         urlRequest.httpMethod = "GET"
         urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")

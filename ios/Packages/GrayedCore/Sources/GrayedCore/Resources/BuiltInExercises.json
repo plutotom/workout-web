@@ -1,0 +1,2558 @@
+[
+  {
+    "id": "builtin:band-chest-press",
+    "name": "Band Chest Press",
+    "shortName": "Band Chest Press",
+    "muscleGroup": "chest",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:bench-press-wide-grip-barbell",
+    "name": "Bench Press - Wide Grip (Barbell)",
+    "shortName": "Wide Grip Bench",
+    "muscleGroup": "chest",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:bench",
+    "name": "Bench Press (Barbell)",
+    "shortName": "Bench",
+    "muscleGroup": "chest",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:bench-press-cable",
+    "name": "Bench Press (Cable)",
+    "shortName": "Bench",
+    "muscleGroup": "chest",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:db-bench",
+    "name": "Bench Press (Dumbbell)",
+    "shortName": "Bench",
+    "muscleGroup": "chest",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:bench-press-smith-machine",
+    "name": "Bench Press (Smith Machine)",
+    "shortName": "Bench",
+    "muscleGroup": "chest",
+    "equipment": "Smith Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:butterfly-pec-deck",
+    "name": "Butterfly (Pec Deck)",
+    "shortName": "Butterfly",
+    "muscleGroup": "chest",
+    "equipment": "Pec Deck",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:cable-fly",
+    "name": "Cable Fly",
+    "shortName": "Cable Fly",
+    "muscleGroup": "chest",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:chest-fly-band",
+    "name": "Chest Fly (Band)",
+    "shortName": "Chest Fly",
+    "muscleGroup": "chest",
+    "equipment": "Band",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:chest-fly-db",
+    "name": "Chest Fly (Dumbbell)",
+    "shortName": "Chest Fly",
+    "muscleGroup": "chest",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:chest-fly-machine",
+    "name": "Chest Fly (Machine)",
+    "shortName": "Chest Fly",
+    "muscleGroup": "chest",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:chest-fly-suspension",
+    "name": "Chest Fly (Suspension)",
+    "shortName": "Chest Fly",
+    "muscleGroup": "chest",
+    "equipment": "Suspension",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:chest-press-band",
+    "name": "Chest Press (Band)",
+    "shortName": "Chest Press",
+    "muscleGroup": "chest",
+    "equipment": "Band",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:machine-chest-press",
+    "name": "Chest Press (Machine)",
+    "shortName": "Chest Press",
+    "muscleGroup": "chest",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:decline-bench-press-barbell",
+    "name": "Decline Bench Press (Barbell)",
+    "shortName": "Decline Bench",
+    "muscleGroup": "chest",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:decline-bench-press-dumbbell",
+    "name": "Decline Bench Press (Dumbbell)",
+    "shortName": "Decline Bench",
+    "muscleGroup": "chest",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:decline-bench-press-machine",
+    "name": "Decline Bench Press (Machine)",
+    "shortName": "Decline Bench",
+    "muscleGroup": "chest",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:decline-bench-press-smith-machine",
+    "name": "Decline Bench Press (Smith Machine)",
+    "shortName": "Decline Bench",
+    "muscleGroup": "chest",
+    "equipment": "Smith Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:decline-chest-fly-dumbbell",
+    "name": "Decline Chest Fly (Dumbbell)",
+    "shortName": "Decline Fly",
+    "muscleGroup": "chest",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:dips",
+    "name": "Dips",
+    "shortName": "Dips",
+    "muscleGroup": "chest",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "builtin:dumbbell-squeeze-press",
+    "name": "Dumbbell Squeeze Press",
+    "shortName": "Dumbbell Squeeze Press",
+    "muscleGroup": "chest",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:feet-up-bench-press-barbell",
+    "name": "Feet Up Bench Press (Barbell)",
+    "shortName": "Feet Up Bench Press",
+    "muscleGroup": "chest",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:floor-press-barbell",
+    "name": "Floor Press (Barbell)",
+    "shortName": "Floor Press",
+    "muscleGroup": "chest",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:floor-press-dumbbell",
+    "name": "Floor Press (Dumbbell)",
+    "shortName": "Floor Press",
+    "muscleGroup": "chest",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:hex-press-dumbbell",
+    "name": "Hex Press (Dumbbell)",
+    "shortName": "Hex Press",
+    "muscleGroup": "chest",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:incline-bench-bb",
+    "name": "Incline Bench Press (Barbell)",
+    "shortName": "Incline Bench",
+    "muscleGroup": "chest",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:incline-bench-press-smith-machine",
+    "name": "Incline Bench Press (Smith Machine)",
+    "shortName": "Incline Bench",
+    "muscleGroup": "chest",
+    "equipment": "Smith Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:incline-chest-fly-dumbbell",
+    "name": "Incline Chest Fly (Dumbbell)",
+    "shortName": "Incline Fly",
+    "muscleGroup": "chest",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:incline-chest-press-machine",
+    "name": "Incline Chest Press (Machine)",
+    "shortName": "Incline Chest Press",
+    "muscleGroup": "chest",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:incline-db-press",
+    "name": "Incline Press (Dumbbell)",
+    "shortName": "Incline Press",
+    "muscleGroup": "chest",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:lying-leg-curl-machine",
+    "name": "Lying Leg Curl (Machine)",
+    "shortName": "Lying Leg Curl",
+    "muscleGroup": "chest",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:plate-press",
+    "name": "Plate Press",
+    "shortName": "Plate Press",
+    "muscleGroup": "chest",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:plate-squeeze-svend-press",
+    "name": "Plate Squeeze (Svend Press)",
+    "shortName": "Plate Squeeze",
+    "muscleGroup": "chest",
+    "equipment": "Svend Press",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:pushup",
+    "name": "Push-up",
+    "shortName": "Push-up",
+    "muscleGroup": "chest",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "builtin:wide-elbow-triceps-press-dumbbell",
+    "name": "Wide-Elbow Triceps Press (Dumbbell)",
+    "shortName": "Wide-Elbow Triceps Press",
+    "muscleGroup": "chest",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:band-pullaparts",
+    "name": "Band Pullaparts",
+    "shortName": "Band Pullaparts",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:bent-over-row-band",
+    "name": "Bent Over Row (Band)",
+    "shortName": "Bent-Over Row",
+    "muscleGroup": "back",
+    "equipment": "Band",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:bent-over-row-dumbbell",
+    "name": "Bent Over Row (Dumbbell)",
+    "shortName": "Bent-Over Row",
+    "muscleGroup": "back",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:barbell-row",
+    "name": "Bent-Over Row (Barbell)",
+    "shortName": "Bent-Over Row",
+    "muscleGroup": "back",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:chest-supported-incline-row-dumbbell",
+    "name": "Chest Supported Incline Row (Dumbbell)",
+    "shortName": "Chest Supported Incline Row",
+    "muscleGroup": "back",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:chest-supported-reverse-fly-dumbbell",
+    "name": "Chest Supported Reverse Fly (Dumbbell)",
+    "shortName": "Chest Supported Reverse Fly",
+    "muscleGroup": "back",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:chin-up-weighted",
+    "name": "Chin Up (Weighted)",
+    "shortName": "Chin Up",
+    "muscleGroup": "back",
+    "equipment": "Weighted",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:chinup",
+    "name": "Chin-up",
+    "shortName": "Chin-up",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "builtin:clean-pull",
+    "name": "Clean Pull",
+    "shortName": "Clean Pull",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:deadlift",
+    "name": "Deadlift (Barbell)",
+    "shortName": "Deadlift",
+    "muscleGroup": "back",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:face-pull",
+    "name": "Face Pull (Cable)",
+    "shortName": "Face Pull",
+    "muscleGroup": "back",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:gorillia-row-kettlebell",
+    "name": "Gorillia Row (Kettlebell)",
+    "shortName": "Gorillia Row",
+    "muscleGroup": "back",
+    "equipment": "Kettlebell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:inverted-row",
+    "name": "Inverted Row",
+    "shortName": "Inverted Row",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:iso-lateral-chest-press-machine",
+    "name": "Iso-Lateral Chest Press (Machine)",
+    "shortName": "Iso Chest Press",
+    "muscleGroup": "back",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:iso-lateral-high-row-machine",
+    "name": "Iso-Lateral High Row (Machine)",
+    "shortName": "Iso High Row",
+    "muscleGroup": "back",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:iso-lateral-low-row",
+    "name": "Iso-Lateral Low Row",
+    "shortName": "Iso Low Row",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:iso-lateral-row-machine",
+    "name": "Iso-Lateral Row (Machine)",
+    "shortName": "Iso Row",
+    "muscleGroup": "back",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:kettlebell-high-pull",
+    "name": "Kettlebell High Pull",
+    "shortName": "Kettlebell High Pull",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:kipping-pull-up",
+    "name": "Kipping Pull Up",
+    "shortName": "Kipping Pull Up",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:kneeling-pulldown-band",
+    "name": "Kneeling Pulldown (band)",
+    "shortName": "Kneeling Pulldown",
+    "muscleGroup": "back",
+    "equipment": "band",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:landmine-row",
+    "name": "Landmine Row",
+    "shortName": "Landmine Row",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:lat-pulldown-close-grip-cable",
+    "name": "Lat Pulldown - Close Grip (Cable)",
+    "shortName": "Close Grip Pulldown",
+    "muscleGroup": "back",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:lat-pulldown-band",
+    "name": "Lat Pulldown (Band)",
+    "shortName": "Lat Pulldown",
+    "muscleGroup": "back",
+    "equipment": "Band",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:lat-pulldown",
+    "name": "Lat Pulldown (Cable)",
+    "shortName": "Lat Pulldown",
+    "muscleGroup": "back",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:lat-pulldown-machine",
+    "name": "Lat Pulldown (Machine)",
+    "shortName": "Lat Pulldown",
+    "muscleGroup": "back",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:meadows-rows-barbell",
+    "name": "Meadows Rows (Barbell)",
+    "shortName": "Meadows Rows",
+    "muscleGroup": "back",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:negative-pull-up",
+    "name": "Negative Pull Up",
+    "shortName": "Negative Pull Up",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:pendlay-row",
+    "name": "Pendlay Row (Barbell)",
+    "shortName": "Pendlay Row",
+    "muscleGroup": "back",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:pull-up-weighted",
+    "name": "Pull Up (Weighted)",
+    "shortName": "Pull Up",
+    "muscleGroup": "back",
+    "equipment": "Weighted",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:pullup",
+    "name": "Pull-up",
+    "shortName": "Pull-up",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "builtin:pullover-dumbbell",
+    "name": "Pullover (Dumbbell)",
+    "shortName": "Pullover",
+    "muscleGroup": "back",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:pullover-machine",
+    "name": "Pullover (Machine)",
+    "shortName": "Pullover",
+    "muscleGroup": "back",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:rack-pull",
+    "name": "Rack Pull (Barbell)",
+    "shortName": "Rack Pull",
+    "muscleGroup": "back",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:rear-delt-reverse-fly-cable",
+    "name": "Rear Delt Reverse Fly (Cable)",
+    "shortName": "Rear Delt Fly",
+    "muscleGroup": "back",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:rear-delt-reverse-fly-machine",
+    "name": "Rear Delt Reverse Fly (Machine)",
+    "shortName": "Rear Delt Fly",
+    "muscleGroup": "back",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:rear-kick-machine",
+    "name": "Rear Kick (Machine)",
+    "shortName": "Rear Kick",
+    "muscleGroup": "back",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:renegade-row-dumbbell",
+    "name": "Renegade Row (Dumbbell)",
+    "shortName": "Renegade Row",
+    "muscleGroup": "back",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:reverse-fly-single-arm-cable",
+    "name": "Reverse Fly Single Arm (Cable)",
+    "shortName": "Reverse Fly Single Arm",
+    "muscleGroup": "back",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:reverse-grip-lat-pulldown-cable",
+    "name": "Reverse Grip Lat Pulldown (Cable)",
+    "shortName": "Reverse Grip Lat Pulldown",
+    "muscleGroup": "back",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:rope-straight-arm-pulldown",
+    "name": "Rope Straight Arm Pulldown",
+    "shortName": "Rope Straight Arm Pulldown",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:db-row",
+    "name": "Row (Dumbbell)",
+    "shortName": "Row",
+    "muscleGroup": "back",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:scapular-pull-ups",
+    "name": "Scapular Pull Ups",
+    "shortName": "Scapular Pull Ups",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:seated-cable-row-bar-grip",
+    "name": "Seated Cable Row - Bar Grip",
+    "shortName": "Seated Row",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:seated-cable-row-bar-wide-grip",
+    "name": "Seated Cable Row - Bar Wide Grip",
+    "shortName": "Seated Row",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:seated-cable-row-v-grip-cable",
+    "name": "Seated Cable Row - V Grip (Cable)",
+    "shortName": "Seated Row",
+    "muscleGroup": "back",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:seated-cable-row",
+    "name": "Seated Row (Cable)",
+    "shortName": "Seated Row",
+    "muscleGroup": "back",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:seated-row-machine",
+    "name": "Seated Row (Machine)",
+    "shortName": "Seated Row",
+    "muscleGroup": "back",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-arm-cable-crossover",
+    "name": "Single Arm Cable Crossover",
+    "shortName": "Single Arm Cable Crossover",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-arm-cable-row",
+    "name": "Single Arm Cable Row",
+    "shortName": "Single Arm Cable Row",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-arm-lat-pulldown",
+    "name": "Single Arm Lat Pulldown",
+    "shortName": "Single Arm Lat Pulldown",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:straight-arm-lat-pulldown-cable",
+    "name": "Straight Arm Lat Pulldown (Cable)",
+    "shortName": "Straight Arm Lat Pulldown",
+    "muscleGroup": "back",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:tbar-row",
+    "name": "T-Bar Row",
+    "shortName": "T-Bar Row",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:vertical-traction-machine",
+    "name": "Vertical Traction (Machine)",
+    "shortName": "Vertical Traction",
+    "muscleGroup": "back",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:wide-pull-up",
+    "name": "Wide Pull Up",
+    "shortName": "Wide Pull Up",
+    "muscleGroup": "back",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:assisted-pistol-squats",
+    "name": "Assisted Pistol Squats",
+    "shortName": "Assisted Pistol Squats",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "assisted"
+  },
+  {
+    "id": "builtin:back-extension-hyperextension",
+    "name": "Back Extension (Hyperextension)",
+    "shortName": "Back Extension",
+    "muscleGroup": "legs",
+    "equipment": "Hyperextension",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:back-extension-machine",
+    "name": "Back Extension (Machine)",
+    "shortName": "Back Extension",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:back-extension-weighted-hyperextension",
+    "name": "Back Extension (Weighted Hyperextension)",
+    "shortName": "Back Extension",
+    "muscleGroup": "legs",
+    "equipment": "Weighted Hyperextension",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:belt-squat-machine",
+    "name": "Belt Squat (Machine)",
+    "shortName": "Belt Squat",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:box-squat-barbell",
+    "name": "Box Squat (Barbell)",
+    "shortName": "Box Squat",
+    "muscleGroup": "legs",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:bulgarian-split-squat",
+    "name": "Bulgarian Split Squat (Dumbbell)",
+    "shortName": "Bulgarian Split Squat",
+    "muscleGroup": "legs",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:cable-pull-through",
+    "name": "Cable Pull Through",
+    "shortName": "Cable Pull Through",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:calf-extension-machine",
+    "name": "Calf Extension (Machine)",
+    "shortName": "Calf Extension",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:calf-press-machine",
+    "name": "Calf Press (Machine)",
+    "shortName": "Calf Press",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:calf-raise",
+    "name": "Calf Raise",
+    "shortName": "Calf Raise",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:clean",
+    "name": "Clean",
+    "shortName": "Clean",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:clean-and-jerk",
+    "name": "Clean and Jerk",
+    "shortName": "Clean and Jerk",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:clean-and-press",
+    "name": "Clean and Press",
+    "shortName": "Clean and Press",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:curtsy-lunge-dumbbell",
+    "name": "Curtsy Lunge (Dumbbell)",
+    "shortName": "Curtsy Lunge",
+    "muscleGroup": "legs",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:deadlift-band",
+    "name": "Deadlift (Band)",
+    "shortName": "Deadlift",
+    "muscleGroup": "legs",
+    "equipment": "Band",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:deadlift-dumbbell",
+    "name": "Deadlift (Dumbbell)",
+    "shortName": "Deadlift",
+    "muscleGroup": "legs",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:deadlift-smith-machine",
+    "name": "Deadlift (Smith Machine)",
+    "shortName": "Deadlift",
+    "muscleGroup": "legs",
+    "equipment": "Smith Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:deadlift-trap-bar",
+    "name": "Deadlift (Trap bar)",
+    "shortName": "Deadlift",
+    "muscleGroup": "legs",
+    "equipment": "Trap bar",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:deadlift-high-pull",
+    "name": "Deadlift High Pull",
+    "shortName": "Deadlift High Pull",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:dumbbell-step-up",
+    "name": "Dumbbell Step Up",
+    "shortName": "Dumbbell Step Up",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:frog-pumps-dumbbell",
+    "name": "Frog Pumps (Dumbbell)",
+    "shortName": "Frog Pumps",
+    "muscleGroup": "legs",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:front-squat",
+    "name": "Front Squat (Barbell)",
+    "shortName": "Front Squat",
+    "muscleGroup": "legs",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:full-squat",
+    "name": "Full Squat",
+    "shortName": "Full Squat",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:glute-bridge",
+    "name": "Glute Bridge",
+    "shortName": "Glute Bridge",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:glute-ham-raise",
+    "name": "Glute Ham Raise",
+    "shortName": "Glute Ham Raise",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:glute-kickback-machine",
+    "name": "Glute Kickback (Machine)",
+    "shortName": "Glute Kickback",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:glute-kickback-on-floor",
+    "name": "Glute Kickback on Floor",
+    "shortName": "Glute Kickback on Floor",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:goblet-squat",
+    "name": "Goblet Squat (Dumbbell)",
+    "shortName": "Goblet Squat",
+    "muscleGroup": "legs",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:good-morning-barbell",
+    "name": "Good Morning (Barbell)",
+    "shortName": "Good Morning",
+    "muscleGroup": "legs",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:hack-squat",
+    "name": "Hack Squat",
+    "shortName": "Hack Squat",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:hack-squat-machine",
+    "name": "Hack Squat (Machine)",
+    "shortName": "Hack Squat",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:hang-clean",
+    "name": "Hang Clean",
+    "shortName": "Hang Clean",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:hang-snatch",
+    "name": "Hang Snatch",
+    "shortName": "Hang Snatch",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:hip-abduction-machine",
+    "name": "Hip Abduction (Machine)",
+    "shortName": "Hip Abduction",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:hip-adduction-machine",
+    "name": "Hip Adduction (Machine)",
+    "shortName": "Hip Adduction",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:hip-thrust",
+    "name": "Hip Thrust (Barbell)",
+    "shortName": "Hip Thrust",
+    "muscleGroup": "legs",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:hip-thrust-machine",
+    "name": "Hip Thrust (Machine)",
+    "shortName": "Hip Thrust",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:hip-thrust-smith-machine",
+    "name": "Hip Thrust (Smith Machine)",
+    "shortName": "Hip Thrust",
+    "muscleGroup": "legs",
+    "equipment": "Smith Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:kettlebell-clean",
+    "name": "Kettlebell Clean",
+    "shortName": "Kettlebell Clean",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:kettlebell-goblet-squat",
+    "name": "Kettlebell Goblet Squat",
+    "shortName": "Kettlebell Goblet Squat",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:kettlebell-snatch",
+    "name": "Kettlebell Snatch",
+    "shortName": "Kettlebell Snatch",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:landmine-squat-and-press",
+    "name": "Landmine Squat and Press",
+    "shortName": "Landmine Squat and Press",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:leg-curl",
+    "name": "Leg Curl (Machine)",
+    "shortName": "Leg Curl",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:leg-extension",
+    "name": "Leg Extension (Machine)",
+    "shortName": "Leg Extension",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:leg-press",
+    "name": "Leg Press (Machine)",
+    "shortName": "Leg Press",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:leg-press-horizontal-machine",
+    "name": "Leg Press Horizontal (Machine)",
+    "shortName": "Leg Press Horizontal",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:lunge-2",
+    "name": "Lunge",
+    "shortName": "Lunge",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:lunge-barbell",
+    "name": "Lunge (Barbell)",
+    "shortName": "Lunge",
+    "muscleGroup": "legs",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:lunge",
+    "name": "Lunge (Dumbbell)",
+    "shortName": "Lunge",
+    "muscleGroup": "legs",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:overhead-dumbbell-lunge",
+    "name": "Overhead Dumbbell Lunge",
+    "shortName": "Overhead Dumbbell Lunge",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:partial-glute-bridge-barbell",
+    "name": "Partial Glute Bridge (Barbell)",
+    "shortName": "Partial Glute Bridge",
+    "muscleGroup": "legs",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:pause-squat-barbell",
+    "name": "Pause Squat (Barbell)",
+    "shortName": "Pause Squat",
+    "muscleGroup": "legs",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:pendulum-squat-machine",
+    "name": "Pendulum Squat (Machine)",
+    "shortName": "Pendulum Squat",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:pistol-squat",
+    "name": "Pistol Squat",
+    "shortName": "Pistol Squat",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:power-clean",
+    "name": "Power Clean",
+    "shortName": "Power Clean",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:power-snatch",
+    "name": "Power Snatch",
+    "shortName": "Power Snatch",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:press-under",
+    "name": "Press Under",
+    "shortName": "Press Under",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:reverse-hyperextension",
+    "name": "Reverse Hyperextension",
+    "shortName": "Reverse Hyperextension",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:reverse-lunge",
+    "name": "Reverse Lunge",
+    "shortName": "Reverse Lunge",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:reverse-lunge-barbell",
+    "name": "Reverse Lunge (Barbell)",
+    "shortName": "Reverse Lunge",
+    "muscleGroup": "legs",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:reverse-lunge-dumbbell",
+    "name": "Reverse Lunge (Dumbbell)",
+    "shortName": "Reverse Lunge",
+    "muscleGroup": "legs",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:rdl",
+    "name": "Romanian Deadlift (Barbell)",
+    "shortName": "Romanian Deadlift",
+    "muscleGroup": "legs",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:romanian-deadlift-dumbbell",
+    "name": "Romanian Deadlift (Dumbbell)",
+    "shortName": "Romanian Deadlift",
+    "muscleGroup": "legs",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:seated-calf-raise",
+    "name": "Seated Calf Raise",
+    "shortName": "Seated Calf Raise",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:seated-leg-curl-machine",
+    "name": "Seated Leg Curl (Machine)",
+    "shortName": "Seated Leg Curl",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-leg-extensions",
+    "name": "Single Leg Extensions",
+    "shortName": "Single Leg Extensions",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-leg-glute-bridge",
+    "name": "Single Leg Glute Bridge",
+    "shortName": "Single Leg Glute Bridge",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-leg-hip-thrust",
+    "name": "Single Leg Hip Thrust",
+    "shortName": "Single Leg Hip Thrust",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-leg-hip-thrust-dumbbell",
+    "name": "Single Leg Hip Thrust (Dumbbell)",
+    "shortName": "Single Leg Hip Thrust",
+    "muscleGroup": "legs",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-leg-press-machine",
+    "name": "Single Leg Press (Machine)",
+    "shortName": "Single Leg Press",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-leg-romanian-deadlift-barbell",
+    "name": "Single Leg Romanian Deadlift (Barbell)",
+    "shortName": "SL RDL",
+    "muscleGroup": "legs",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-leg-romanian-deadlift-dumbbell",
+    "name": "Single Leg Romanian Deadlift (Dumbbell)",
+    "shortName": "SL RDL",
+    "muscleGroup": "legs",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-leg-standing-calf-raise",
+    "name": "Single Leg Standing Calf Raise",
+    "shortName": "SL Calf Raise",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-leg-standing-calf-raise-barbell",
+    "name": "Single Leg Standing Calf Raise (Barbell)",
+    "shortName": "SL Calf Raise",
+    "muscleGroup": "legs",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-leg-standing-calf-raise-dumbbell",
+    "name": "Single Leg Standing Calf Raise (Dumbbell)",
+    "shortName": "SL Calf Raise",
+    "muscleGroup": "legs",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-leg-standing-calf-raise-machine",
+    "name": "Single Leg Standing Calf Raise (Machine)",
+    "shortName": "SL Calf Raise",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:sissy-squat-weighted",
+    "name": "Sissy Squat (Weighted)",
+    "shortName": "Sissy Squat",
+    "muscleGroup": "legs",
+    "equipment": "Weighted",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:sled-push",
+    "name": "Sled Push",
+    "shortName": "Sled Push",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:snatch",
+    "name": "Snatch",
+    "shortName": "Snatch",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:split-jerk",
+    "name": "Split Jerk",
+    "shortName": "Split Jerk",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:split-squat-dumbbell",
+    "name": "Split Squat (Dumbbell)",
+    "shortName": "Split Squat",
+    "muscleGroup": "legs",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:squat-band",
+    "name": "Squat (Band)",
+    "shortName": "Squat",
+    "muscleGroup": "legs",
+    "equipment": "Band",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:squat",
+    "name": "Squat (Barbell)",
+    "shortName": "Squat",
+    "muscleGroup": "legs",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:squat-dumbbell",
+    "name": "Squat (Dumbbell)",
+    "shortName": "Squat",
+    "muscleGroup": "legs",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:squat-machine",
+    "name": "Squat (Machine)",
+    "shortName": "Squat",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:squat-smith-machine",
+    "name": "Squat (Smith Machine)",
+    "shortName": "Squat",
+    "muscleGroup": "legs",
+    "equipment": "Smith Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:squat-suspension",
+    "name": "Squat (Suspension)",
+    "shortName": "Squat",
+    "muscleGroup": "legs",
+    "equipment": "Suspension",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:squat-row",
+    "name": "Squat Row",
+    "shortName": "Squat Row",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:standing-cable-glute-kickbacks",
+    "name": "Standing Cable Glute Kickbacks",
+    "shortName": "Standing Cable Glute Kickbacks",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:standing-calf-raise",
+    "name": "Standing Calf Raise",
+    "shortName": "Calf Raise",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:standing-calf-raise-barbell",
+    "name": "Standing Calf Raise (Barbell)",
+    "shortName": "Calf Raise",
+    "muscleGroup": "legs",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:standing-calf-raise-dumbbell",
+    "name": "Standing Calf Raise (Dumbbell)",
+    "shortName": "Calf Raise",
+    "muscleGroup": "legs",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:standing-calf-raise-machine",
+    "name": "Standing Calf Raise (Machine)",
+    "shortName": "Calf Raise",
+    "muscleGroup": "legs",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:standing-calf-raise-smith",
+    "name": "Standing Calf Raise (Smith)",
+    "shortName": "Calf Raise",
+    "muscleGroup": "legs",
+    "equipment": "Smith",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:standing-leg-curls",
+    "name": "Standing Leg Curls",
+    "shortName": "Standing Leg Curls",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:step-up",
+    "name": "Step Up",
+    "shortName": "Step Up",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:straight-leg-deadlift",
+    "name": "Straight Leg Deadlift",
+    "shortName": "Straight Leg Deadlift",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:sumo-deadlift",
+    "name": "Sumo Deadlift",
+    "shortName": "Sumo Deadlift",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:sumo-squat",
+    "name": "Sumo Squat",
+    "shortName": "Sumo Squat",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:sumo-squat-barbell",
+    "name": "Sumo Squat (Barbell)",
+    "shortName": "Sumo Squat",
+    "muscleGroup": "legs",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:sumo-squat-dumbbell",
+    "name": "Sumo Squat (Dumbbell)",
+    "shortName": "Sumo Squat",
+    "muscleGroup": "legs",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:sumo-squat-kettlebell",
+    "name": "Sumo Squat (Kettlebell)",
+    "shortName": "Sumo Squat",
+    "muscleGroup": "legs",
+    "equipment": "Kettlebell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:zercher-squat",
+    "name": "Zercher Squat",
+    "shortName": "Zercher Squat",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:arnold-press",
+    "name": "Arnold Press (Dumbbell)",
+    "shortName": "Arnold Press",
+    "muscleGroup": "shoulders",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:around-the-world",
+    "name": "Around The World",
+    "shortName": "Around The World",
+    "muscleGroup": "shoulders",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:chest-supported-y-raise-dumbbell",
+    "name": "Chest Supported Y Raise (Dumbbell)",
+    "shortName": "Chest Supported Y Raise",
+    "muscleGroup": "shoulders",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:front-raise",
+    "name": "Front Raise (Dumbbell)",
+    "shortName": "Front Raise",
+    "muscleGroup": "shoulders",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:kettlebell-shoulder-press",
+    "name": "Kettlebell Shoulder Press",
+    "shortName": "Kettlebell Shoulder Press",
+    "muscleGroup": "shoulders",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:lateral-raise",
+    "name": "Lateral Raise (Dumbbell)",
+    "shortName": "Lateral Raise",
+    "muscleGroup": "shoulders",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:overhead-plate-raise",
+    "name": "Overhead Plate Raise",
+    "shortName": "Overhead Plate Raise",
+    "muscleGroup": "shoulders",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:ohp",
+    "name": "Overhead Press (Barbell)",
+    "shortName": "Overhead Press",
+    "muscleGroup": "shoulders",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:overhead-press-dumbbell",
+    "name": "Overhead Press (Dumbbell)",
+    "shortName": "Overhead Press",
+    "muscleGroup": "shoulders",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:overhead-press-smith-machine",
+    "name": "Overhead Press (Smith Machine)",
+    "shortName": "Overhead Press",
+    "muscleGroup": "shoulders",
+    "equipment": "Smith Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:overhead-squat",
+    "name": "Overhead Squat",
+    "shortName": "Overhead Squat",
+    "muscleGroup": "shoulders",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:push-press",
+    "name": "Push Press",
+    "shortName": "Push Press",
+    "muscleGroup": "shoulders",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:rear-delt-fly",
+    "name": "Rear Delt Fly (Dumbbell)",
+    "shortName": "Rear Delt Fly",
+    "muscleGroup": "shoulders",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:db-shoulder-press",
+    "name": "Shoulder Press (Dumbbell)",
+    "shortName": "Shoulder Press",
+    "muscleGroup": "shoulders",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:shoulder-press-machine-plates",
+    "name": "Shoulder Press (Machine Plates)",
+    "shortName": "Shoulder Press",
+    "muscleGroup": "shoulders",
+    "equipment": "Machine Plates",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:shrug-barbell",
+    "name": "Shrug (Barbell)",
+    "shortName": "Shrug",
+    "muscleGroup": "shoulders",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:shrug-cable",
+    "name": "Shrug (Cable)",
+    "shortName": "Shrug",
+    "muscleGroup": "shoulders",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:shrug",
+    "name": "Shrug (Dumbbell)",
+    "shortName": "Shrug",
+    "muscleGroup": "shoulders",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:shrug-machine",
+    "name": "Shrug (Machine)",
+    "shortName": "Shrug",
+    "muscleGroup": "shoulders",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:shrug-smith-machine",
+    "name": "Shrug (Smith Machine)",
+    "shortName": "Shrug",
+    "muscleGroup": "shoulders",
+    "equipment": "Smith Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-arm-landmine-press-barbell",
+    "name": "Single Arm Landmine Press (Barbell)",
+    "shortName": "Single Arm Landmine Press",
+    "muscleGroup": "shoulders",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:standing-military-press-barbell",
+    "name": "Standing Military Press (Barbell)",
+    "shortName": "Standing Military Press",
+    "muscleGroup": "shoulders",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:thruster-barbell",
+    "name": "Thruster (Barbell)",
+    "shortName": "Thruster",
+    "muscleGroup": "shoulders",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:thruster-kettlebell",
+    "name": "Thruster (Kettlebell)",
+    "shortName": "Thruster",
+    "muscleGroup": "shoulders",
+    "equipment": "Kettlebell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:upright-row",
+    "name": "Upright Row (Barbell)",
+    "shortName": "Upright Row",
+    "muscleGroup": "shoulders",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:upright-row-cable",
+    "name": "Upright Row (Cable)",
+    "shortName": "Upright Row",
+    "muscleGroup": "shoulders",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:upright-row-dumbbell",
+    "name": "Upright Row (Dumbbell)",
+    "shortName": "Upright Row",
+    "muscleGroup": "shoulders",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:21s-bicep-curl",
+    "name": "21s Bicep Curl",
+    "shortName": "21s Bicep Curl",
+    "muscleGroup": "arms",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:behind-the-back-bicep-wrist-curl-barbell",
+    "name": "Behind the Back Bicep Wrist Curl (Barbell)",
+    "shortName": "Behind the Back Bicep Wrist Curl",
+    "muscleGroup": "arms",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:behind-the-back-curl-cable",
+    "name": "Behind the Back Curl (Cable)",
+    "shortName": "Behind the Back Curl",
+    "muscleGroup": "arms",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:bicep-curl-barbell",
+    "name": "Bicep Curl (Barbell)",
+    "shortName": "Bicep Curl",
+    "muscleGroup": "arms",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:bicep-curl-cable",
+    "name": "Bicep Curl (Cable)",
+    "shortName": "Bicep Curl",
+    "muscleGroup": "arms",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:bicep-curl",
+    "name": "Bicep Curl (Dumbbell)",
+    "shortName": "Bicep Curl",
+    "muscleGroup": "arms",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:bicep-curl-machine",
+    "name": "Bicep Curl (Machine)",
+    "shortName": "Bicep Curl",
+    "muscleGroup": "arms",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:bicep-curl-suspension",
+    "name": "Bicep Curl (Suspension)",
+    "shortName": "Bicep Curl",
+    "muscleGroup": "arms",
+    "equipment": "Suspension",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:close-grip-bench",
+    "name": "Close-Grip Bench Press (Barbell)",
+    "shortName": "Close-Grip Bench Press",
+    "muscleGroup": "arms",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:concentration-curl",
+    "name": "Concentration Curl",
+    "shortName": "Concentration Curl",
+    "muscleGroup": "arms",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:cross-body-hammer-curl",
+    "name": "Cross Body Hammer Curl",
+    "shortName": "Cross Body Hammer Curl",
+    "muscleGroup": "arms",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:barbell-curl",
+    "name": "Curl (Barbell)",
+    "shortName": "Curl",
+    "muscleGroup": "arms",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:drag-curl",
+    "name": "Drag Curl",
+    "shortName": "Drag Curl",
+    "muscleGroup": "arms",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:ez-bar-biceps-curl",
+    "name": "EZ Bar Biceps Curl",
+    "shortName": "EZ Bar Biceps Curl",
+    "muscleGroup": "arms",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:hammer-curl-band",
+    "name": "Hammer Curl (Band)",
+    "shortName": "Hammer Curl",
+    "muscleGroup": "arms",
+    "equipment": "Band",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:hammer-curl-cable",
+    "name": "Hammer Curl (Cable)",
+    "shortName": "Hammer Curl",
+    "muscleGroup": "arms",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:hammer-curl",
+    "name": "Hammer Curl (Dumbbell)",
+    "shortName": "Hammer Curl",
+    "muscleGroup": "arms",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:jm-press-barbell",
+    "name": "JM Press (Barbell)",
+    "shortName": "JM Press",
+    "muscleGroup": "arms",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:kettlebell-curl",
+    "name": "Kettlebell Curl",
+    "shortName": "Kettlebell Curl",
+    "muscleGroup": "arms",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:overhead-curl-cable",
+    "name": "Overhead Curl (Cable)",
+    "shortName": "Overhead Curl",
+    "muscleGroup": "arms",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:overhead-tricep-ext",
+    "name": "Overhead Extension (Dumbbell)",
+    "shortName": "Overhead Extension",
+    "muscleGroup": "arms",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:pinwheel-curl-dumbbell",
+    "name": "Pinwheel Curl (Dumbbell)",
+    "shortName": "Pinwheel Curl",
+    "muscleGroup": "arms",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:plate-curl",
+    "name": "Plate Curl",
+    "shortName": "Plate Curl",
+    "muscleGroup": "arms",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:preacher-curl",
+    "name": "Preacher Curl",
+    "shortName": "Preacher Curl",
+    "muscleGroup": "arms",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:preacher-curl-barbell",
+    "name": "Preacher Curl (Barbell)",
+    "shortName": "Preacher Curl",
+    "muscleGroup": "arms",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:preacher-curl-dumbbell",
+    "name": "Preacher Curl (Dumbbell)",
+    "shortName": "Preacher Curl",
+    "muscleGroup": "arms",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:preacher-curl-machine",
+    "name": "Preacher Curl (Machine)",
+    "shortName": "Preacher Curl",
+    "muscleGroup": "arms",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:reverse-curl-barbell",
+    "name": "Reverse Curl (Barbell)",
+    "shortName": "Reverse Curl",
+    "muscleGroup": "arms",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:reverse-curl-cable",
+    "name": "Reverse Curl (Cable)",
+    "shortName": "Reverse Curl",
+    "muscleGroup": "arms",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:reverse-curl-dumbbell",
+    "name": "Reverse Curl (Dumbbell)",
+    "shortName": "Reverse Curl",
+    "muscleGroup": "arms",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:reverse-grip-concentration-curl",
+    "name": "Reverse Grip Concentration Curl",
+    "shortName": "Reverse Grip Concentration Curl",
+    "muscleGroup": "arms",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:rope-cable-curl",
+    "name": "Rope Cable Curl",
+    "shortName": "Rope Cable Curl",
+    "muscleGroup": "arms",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:seated-incline-curl-dumbbell",
+    "name": "Seated Incline Curl (Dumbbell)",
+    "shortName": "Seated Incline Curl",
+    "muscleGroup": "arms",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:seated-palms-up-wrist-curl",
+    "name": "Seated Palms Up Wrist Curl",
+    "shortName": "Seated Palms Up Wrist Curl",
+    "muscleGroup": "arms",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:seated-triceps-press",
+    "name": "Seated Triceps Press",
+    "shortName": "Seated Triceps Press",
+    "muscleGroup": "arms",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:seated-wrist-extension-barbell",
+    "name": "Seated Wrist Extension (Barbell)",
+    "shortName": "Seated Wrist Extension",
+    "muscleGroup": "arms",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-arm-curl-cable",
+    "name": "Single Arm Curl (Cable)",
+    "shortName": "Single Arm Curl",
+    "muscleGroup": "arms",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-arm-tricep-extension-dumbbell",
+    "name": "Single Arm Tricep Extension (Dumbbell)",
+    "shortName": "Single Arm Tricep Extension",
+    "muscleGroup": "arms",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:single-arm-triceps-pushdown-cable",
+    "name": "Single Arm Triceps Pushdown (Cable)",
+    "shortName": "Single Arm Triceps Pushdown",
+    "muscleGroup": "arms",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:skullcrusher",
+    "name": "Skullcrusher (Barbell)",
+    "shortName": "Skullcrusher",
+    "muscleGroup": "arms",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:skullcrusher-dumbbell",
+    "name": "Skullcrusher (Dumbbell)",
+    "shortName": "Skullcrusher",
+    "muscleGroup": "arms",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:spider-curl-barbell",
+    "name": "Spider Curl (Barbell)",
+    "shortName": "Spider Curl",
+    "muscleGroup": "arms",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:spider-curl-dumbbell",
+    "name": "Spider Curl (Dumbbell)",
+    "shortName": "Spider Curl",
+    "muscleGroup": "arms",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:tricep-pushdown",
+    "name": "Tricep Pushdown (Cable)",
+    "shortName": "Tricep Pushdown",
+    "muscleGroup": "arms",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:triceps-extension-barbell",
+    "name": "Triceps Extension (Barbell)",
+    "shortName": "Triceps Extension",
+    "muscleGroup": "arms",
+    "equipment": "Barbell",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:triceps-extension-cable",
+    "name": "Triceps Extension (Cable)",
+    "shortName": "Triceps Extension",
+    "muscleGroup": "arms",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:triceps-extension-machine",
+    "name": "Triceps Extension (Machine)",
+    "shortName": "Triceps Extension",
+    "muscleGroup": "arms",
+    "equipment": "Machine",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:triceps-extension-suspension",
+    "name": "Triceps Extension (Suspension)",
+    "shortName": "Triceps Extension",
+    "muscleGroup": "arms",
+    "equipment": "Suspension",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:triceps-kickback-cable",
+    "name": "Triceps Kickback (Cable)",
+    "shortName": "Triceps Kickback",
+    "muscleGroup": "arms",
+    "equipment": "Cable",
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:triceps-kickback-dumbbell",
+    "name": "Triceps Kickback (Dumbbell)",
+    "shortName": "Triceps Kickback",
+    "muscleGroup": "arms",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:triceps-pressdown",
+    "name": "Triceps Pressdown",
+    "shortName": "Triceps Pressdown",
+    "muscleGroup": "arms",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:triceps-rope-pushdown",
+    "name": "Triceps Rope Pushdown",
+    "shortName": "Triceps Rope Pushdown",
+    "muscleGroup": "arms",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:waiter-curl-dumbbell",
+    "name": "Waiter Curl (Dumbbell)",
+    "shortName": "Waiter Curl",
+    "muscleGroup": "arms",
+    "equipment": "Dumbbell",
+    "usesBar": false,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:wrist-roller",
+    "name": "Wrist Roller",
+    "shortName": "Wrist Roller",
+    "muscleGroup": "arms",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:ab-wheel",
+    "name": "Ab Wheel Rollout",
+    "shortName": "Ab Wheel Rollout",
+    "muscleGroup": "core",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:cable-crunch",
+    "name": "Cable Crunch",
+    "shortName": "Cable Crunch",
+    "muscleGroup": "core",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:hanging-leg-raise",
+    "name": "Hanging Leg Raise",
+    "shortName": "Hanging Leg Raise",
+    "muscleGroup": "core",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "builtin:kettlebell-around-the-world",
+    "name": "Kettlebell Around the World",
+    "shortName": "Kettlebell Around the World",
+    "muscleGroup": "core",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:kettlebell-halo",
+    "name": "Kettlebell Halo",
+    "shortName": "Kettlebell Halo",
+    "muscleGroup": "core",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:kettlebell-swing",
+    "name": "Kettlebell Swing",
+    "shortName": "Kettlebell Swing",
+    "muscleGroup": "core",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:kettlebell-turkish-get-up",
+    "name": "Kettlebell Turkish Get Up",
+    "shortName": "Kettlebell Turkish Get Up",
+    "muscleGroup": "core",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:plank",
+    "name": "Plank",
+    "shortName": "Plank",
+    "muscleGroup": "core",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "builtin:russian-twist",
+    "name": "Russian Twist",
+    "shortName": "Russian Twist",
+    "muscleGroup": "core",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "weighted"
+  },
+  {
+    "id": "builtin:situp",
+    "name": "Sit-up",
+    "shortName": "Sit-up",
+    "muscleGroup": "core",
+    "equipment": null,
+    "usesBar": true,
+    "loadType": "bodyweight"
+  }
+]
