@@ -229,3 +229,53 @@ extension WorkoutLogTests {
         #expect(try JSONDecoder().decode(WorkoutAggregate.self, from: Data(op.payload.utf8)) == expected)
     }
 }
+
+extension WorkoutLogTests {
+    @Test func templateGymSurvivesReopenAndRespectsActiveChoices() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let path = directory.appendingPathComponent("log.sqlite").path
+        let owner = SampleData.ownerId
+        let home = SampleData.homeGym
+        var away = home
+        away.id = "away"
+        away.isDefault = false
+        let push = SampleData.pushTemplate
+        let tid = push.template.id
+        var other = push
+        other.template.id = "other"
+        other.exercises[0].id = "other-row"
+        other.exercises[0].templateId = other.template.id
+
+        do {
+            let store = GrayedStore(database: try DatabaseManager.openQueue(atPath: path))
+            try store.savePlace(home, accountId: owner)
+            try store.savePlace(away, accountId: owner)
+            try store.saveTemplateAggregate(push, accountId: owner)
+            try store.saveTemplateAggregate(other, accountId: owner)
+            for (template, gym) in [(tid, away.id), (other.template.id, home.id)] {
+                let start = try store.activeOrNewWorkout(ownerId: owner, accountId: owner, templateId: template)
+                #expect(start.workout.placeId == home.id)
+                let id = start.workout.id
+                _ = try store.switchPlace(workoutId: id, placeId: gym, ownerId: owner)
+                _ = try store.logSet(workoutId: id, ownerId: owner, workoutExerciseId: start.exercises[0].exercise.id,
+                                     weight: .zero(.lb), reps: 5, accountId: owner)
+                _ = try store.finishWorkout(workoutId: id, ownerId: owner, accountId: owner)
+            }
+        }
+
+        let store = GrayedStore(database: try DatabaseManager.openQueue(atPath: path))
+        let start = try store.activeOrNewWorkout(ownerId: owner, accountId: owner, templateId: tid)
+        #expect(start.workout.placeId == away.id)
+        _ = try store.switchPlace(workoutId: start.workout.id, placeId: home.id, ownerId: owner)
+        let existing = try store.activeOrNewWorkout(ownerId: owner, accountId: owner, templateId: tid)
+        #expect(existing.workout.placeId == home.id)
+        let replacement = try store.replaceActiveWorkout(ownerId: owner, accountId: owner, templateId: tid)
+        #expect(replacement.workout.placeId == away.id)
+        away.archivedAt = GrayedStore.nowMilliseconds()
+        try store.savePlace(away, accountId: owner)
+        let fallback = try store.replaceActiveWorkout(ownerId: owner, accountId: owner, templateId: tid)
+        #expect(fallback.workout.placeId == home.id)
+    }
+}

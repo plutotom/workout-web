@@ -2,17 +2,14 @@
 
 Decisions from December 23, 2026. See [the native plan](PLAN.md) for architecture and migration constraints.
 
-## Next up for design — Exercise Library & Progress
+## Done — Exercise Library & Progress
 
-From Profile, search or browse movements and custom exercises. Open an exercise to see how the weight has changed over time and find the workouts behind each data point.
+Open Exercises from Settings to search or browse the catalog, filter to logged
+movements, and open individual equipment variations. Each variation shows progress
+charts, personal records, and dated sets from completed workouts, available offline.
 
-- Chart weight over time. Keep units clear and distinguish equipment variations.
-- Show dated sessions with sets, reps, and weights. Tap a session to open the original workout.
-- Highlight personal records and label estimated one-rep max separately from recorded lifts.
-- Filter by equipment variation and gym location so different machines can be compared deliberately.
-- Later, let someone open the same view during a workout without losing their place.
-
-Before building, decide what a chart point represents when a session contains several different weights and how to display incomplete history offline.
+Profile placement, custom creation from the library, and gym-specific progress
+filters can be revisited separately.
 
 ## Implemented locally — awaiting device testing
 

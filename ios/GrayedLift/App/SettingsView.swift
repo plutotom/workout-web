@@ -18,6 +18,12 @@ struct SettingsView: View {
     var body: some View {
         Form {
             NavigationLink {
+                ExerciseLibraryView()
+            } label: {
+                Label("Exercises", systemImage: "dumbbell")
+            }
+            .frame(minHeight: 44)
+            NavigationLink {
                 HealthSettings(health: container.health)
             } label: {
                 let state = container.health.state

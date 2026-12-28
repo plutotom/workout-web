@@ -27,6 +27,7 @@
 		C1E1C44557EA459D58307F4B /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 081DDEEC08D392685B885160 /* AppConfig.swift */; };
 		D53D6B33F0C4D9E9F3C83427 /* ClerkAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC2FF78704A73AE4E045F960 /* ClerkAuthService.swift */; };
 		8F577DA535994077B2EA3261 /* EmailAuthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 352C617DDDD64208B89A1442 /* EmailAuthView.swift */; };
+		E136F1DB771B18B41B01C93D /* ExerciseLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ECBD755FCBD71C45D030516 /* ExerciseLibraryView.swift */; };
 		85A91E29B1EA45A4B65536C1 /* EmailAuthFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F391D04925541C28D53171A /* EmailAuthFlow.swift */; };
 		E9FE924AFF4C732155AE5487 /* WorkoutDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8552B694F809F0E364DF532 /* WorkoutDetailView.swift */; };
 		EEFDF8FA7BD262C77561495C /* ClerkKit in Frameworks */ = {isa = PBXBuildFile; productRef = 1CA586D88190A44F0EAEA4AD /* ClerkKit */; };
@@ -58,6 +59,7 @@
 		E38AD358BF30B14B940542BB /* GrayedStore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GrayedStore; path = Packages/GrayedStore; sourceTree = SOURCE_ROOT; };
 		EC2FF78704A73AE4E045F960 /* ClerkAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClerkAuthService.swift; sourceTree = "<group>"; };
 		352C617DDDD64208B89A1442 /* EmailAuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailAuthView.swift; sourceTree = "<group>"; };
+		3ECBD755FCBD71C45D030516 /* ExerciseLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseLibraryView.swift; sourceTree = "<group>"; };
 		5F391D04925541C28D53171A /* EmailAuthFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailAuthFlow.swift; sourceTree = "<group>"; };
 		FA9B6B11CCB9762DBC3F8219 /* GrayedLiftWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GrayedLiftWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		564B2CE491A348CF948206F3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -102,6 +104,7 @@
 				C72179999C2D866A0F1B7503 /* AppContainer.swift */,
 				EC2FF78704A73AE4E045F960 /* ClerkAuthService.swift */,
 				352C617DDDD64208B89A1442 /* EmailAuthView.swift */,
+				3ECBD755FCBD71C45D030516 /* ExerciseLibraryView.swift */,
 				5F391D04925541C28D53171A /* EmailAuthFlow.swift */,
 				21FCFC147DCC94E82F514359 /* EditWorkoutView.swift */,
 				14BC34CA5AF2E15B377060DF /* GrayedLiftApp.swift */,
@@ -273,6 +276,7 @@
 				BE120D176BA98BD678847D4B /* AppContainer.swift in Sources */,
 				D53D6B33F0C4D9E9F3C83427 /* ClerkAuthService.swift in Sources */,
 				8F577DA535994077B2EA3261 /* EmailAuthView.swift in Sources */,
+				E136F1DB771B18B41B01C93D /* ExerciseLibraryView.swift in Sources */,
 				85A91E29B1EA45A4B65536C1 /* EmailAuthFlow.swift in Sources */,
 				67653074FC04B40BD9FD05E1 /* EditWorkoutView.swift in Sources */,
 				4EE97F57DC89DF23722A9939 /* GrayedLiftApp.swift in Sources */,

@@ -515,13 +515,28 @@ extension GrayedStore {
         return try hydrateWorkoutAggregate(record, in: db)
     }
 
-    private static func makeActiveWorkout(
-        ownerId: String, templateId: String?, now: Int64, in db: Database
-    ) throws -> WorkoutAggregate {
-        let placeId = try String.fetchOne(db, sql: """
+    private static func startingPlaceId(ownerId: String, templateId: String?, in db: Database) throws -> String? {
+        // Validate the last completion's gym before falling back to the account default.
+        if let templateId, let remembered = try String.fetchOne(db, sql: """
+            SELECT id FROM place WHERE ownerId = ? AND archivedAt IS NULL AND deletedAt IS NULL
+            AND id = (
+                SELECT placeId FROM workout
+                WHERE ownerId = ? AND templateId = ? AND status = 'completed' AND deletedAt IS NULL
+                ORDER BY endedAt DESC, startedAt DESC, id LIMIT 1
+            )
+            """, arguments: [ownerId, ownerId, templateId]) {
+            return remembered
+        }
+        return try String.fetchOne(db, sql: """
             SELECT id FROM place WHERE ownerId = ? AND isDefault AND archivedAt IS NULL
             AND deletedAt IS NULL ORDER BY updatedAt DESC, id LIMIT 1
             """, arguments: [ownerId])
+    }
+
+    private static func makeActiveWorkout(
+        ownerId: String, templateId: String?, now: Int64, in db: Database
+    ) throws -> WorkoutAggregate {
+        let placeId = try startingPlaceId(ownerId: ownerId, templateId: templateId, in: db)
         let workout = Workout(id: UUID().uuidString, ownerId: ownerId, status: .active, startedAt: now,
                               placeId: placeId, templateId: templateId, createdAt: now, updatedAt: now)
         guard let templateId else { return WorkoutAggregate(workout: workout, exercises: []) }

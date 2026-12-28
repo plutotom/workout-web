@@ -332,50 +332,30 @@ struct ActiveWorkoutView: View {
             }
             if !closed {
                 equipmentAndNote(exercise).font(.subheadline)
+                let showPlates = WorkoutFormat.loadType(for: exercise.exerciseId) != .bodyweight
+                    || section.sets.contains { ($0.isCompleted ? $0.plates : entry(for: $0).plates) != nil }
                 if !typeSize.isAccessibilitySize && !section.sets.isEmpty {
-                    HStack(spacing: 8) {
-                        Text("Set").frame(width: 32)
+                    HStack(spacing: 4) {
+                        Text("Set").frame(width: 28)
                         Text(WorkoutFormat.weightLabel(for: WorkoutFormat.loadType(for: exercise.exerciseId)))
                             .frame(maxWidth: .infinity)
-                        Text("Reps").frame(maxWidth: .infinity)
-                        Text("Status").frame(width: 64)
+                        if showPlates { Color.clear.frame(width: 44, height: 1) }
+                        Text("Reps").frame(width: 54)
+                        Text("Status").frame(width: 48)
                     }
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .padding(.bottom, 4)
                 }
                 ForEach(section.sets) { set in
-                    VStack(alignment: .leading, spacing: 0) {
-                        setRow(set, in: section)
-                        let setup = set.isCompleted ? set.plates : entry(for: set).plates
-                        if setup != nil || WorkoutFormat.loadType(for: exercise.exerciseId) != .bodyweight {
-                            Button {
-                                focus = nil
-                                plateSet = set
-                            } label: {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Label(setup?.breakdown ?? "Plates", systemImage: "circle.circle")
-                                    if let prior = previousSet(for: set, in: section)?.plates,
-                                       let change = setup?.changes(from: prior) {
-                                        Text(change)
-                                    }
-                                }
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .frame(minHeight: 44)
-                                .contentShape(Rectangle())
-                            }
-                            .padding(.leading, typeSize.isAccessibilitySize ? 0 : 40)
-                            .accessibilityHint("Open plate calculator for set \(set.position + 1)")
+                    setRow(set, in: section, showPlates: showPlates)
+                        .id(set.id)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button("Delete", role: .destructive) { removeSet(set.id) }
                         }
-                    }
-                    .id(set.id)
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button("Delete", role: .destructive) { removeSet(set.id) }
-                    }
-                    .contextMenu {
-                        Button("Delete Set", systemImage: "trash", role: .destructive) { deletingSet = set }
-                    }
+                        .contextMenu {
+                            Button("Delete Set", systemImage: "trash", role: .destructive) { deletingSet = set }
+                        }
                 }
                 suggestions(section)
                 AdaptiveRow {
@@ -398,50 +378,78 @@ struct ActiveWorkoutView: View {
     }
 
     @ViewBuilder
-    private func setRow(_ set: WorkoutSet, in section: WorkoutExerciseAggregate) -> some View {
+    private func setRow(_ set: WorkoutSet, in section: WorkoutExerciseAggregate, showPlates: Bool) -> some View {
         let number = set.position + 1
         let load = WorkoutFormat.loadType(for: section.exercise.exerciseId)
         let unit = entry(for: set).unit ?? container.settings.defaultUnit
         let large = typeSize.isAccessibilitySize
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                           : AnyLayout(HStackLayout(spacing: 8))
-        if set.isCompleted {
-            Button {
-                focus = nil
-                correcting = set
-            } label: {
-                layout {
-                    Text(large ? "Set \(number)" : "\(number)").frame(minWidth: 32)
-                    Text(set.weight.formattedWithUnit).frame(maxWidth: .infinity)
-                    Text(large ? "\(set.reps) reps" : "\(set.reps)").frame(maxWidth: .infinity)
-                    Label("Logged", systemImage: "checkmark.circle.fill")
-                        .labelStyle(.iconOnly)
-                        .font(.title2)
-                        .foregroundStyle(LiftStyle.complete)
-                        .frame(minWidth: 64, minHeight: 44)
-                }
-                .font(.body.monospacedDigit().weight(.medium))
-                .foregroundStyle(LiftStyle.muted)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Edit logged set \(number), \(WorkoutFormat.setLine(set))")
-        } else {
-            layout {
-                Text(large ? "Set \(number)" : "\(number)")
-                    .font(.body.monospacedDigit().weight(.semibold))
-                    .frame(minWidth: 32)
+                           : AnyLayout(HStackLayout(spacing: 4))
+        let setup = set.isCompleted ? set.plates : entry(for: set).plates
+        layout {
+            Text(large ? "Set \(number)" : "\(number)")
+                .font(.body.monospacedDigit().weight(.semibold))
+                .frame(width: large ? nil : 28)
+                .allowsHitTesting(false)
+                .accessibilityHidden(set.isCompleted)
+            if set.isCompleted {
+                Text(set.weight.formattedWithUnit).frame(maxWidth: .infinity)
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            } else {
                 numberField(set, field: .weight, label: WorkoutFormat.weightLabel(for: load), unit: unit)
+            }
+            if setup != nil || load != .bodyweight {
+                Button {
+                    focus = nil
+                    plateSet = set
+                } label: {
+                    Image(systemName: "circle.circle")
+                        .font(.title3)
+                        .foregroundStyle(setup == nil ? LiftStyle.muted : accent)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Plate calculator for set \(number)")
+                .accessibilityValue([
+                    setup?.breakdown,
+                    previousSet(for: set, in: section)?.plates.flatMap { setup?.changes(from: $0) }
+                ].compactMap { $0 }.joined(separator: ", "))
+            } else if showPlates && !large {
+                Color.clear.frame(width: 44, height: 1).allowsHitTesting(false)
+            }
+            if set.isCompleted {
+                Text(large ? "\(set.reps) reps" : "\(set.reps)")
+                    .frame(width: large ? nil : 54)
+                    .allowsHitTesting(false).accessibilityHidden(true)
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.title2)
+                    .foregroundStyle(LiftStyle.complete)
+                    .frame(width: 48, height: 44)
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            } else {
                 numberField(set, field: .reps, label: "Reps")
+                    .frame(width: large ? nil : 54)
                 Button {
                     log(set, in: section)
                 } label: {
-                    Text("Log").font(.subheadline.bold()).frame(minWidth: 56, minHeight: 44)
+                    Text("Log").font(.subheadline.bold()).frame(minWidth: 48, minHeight: 44)
                         .foregroundStyle(accent)
                         .background(LiftStyle.accentWash, in: RoundedRectangle(cornerRadius: 12))
                 }
-                .frame(minWidth: 64)
                 .accessibilityLabel("Log set \(number)")
+            }
+        }
+        .background {
+            // Keep the entire logged row editable without nesting the calculator button.
+            if set.isCompleted {
+                Button {
+                    focus = nil
+                    correcting = set
+                } label: {
+                    Color.clear.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Edit logged set \(number), \(WorkoutFormat.setLine(set))")
             }
         }
     }
@@ -475,7 +483,8 @@ struct ActiveWorkoutView: View {
                 .accessibilityLabel("Set \(set.position + 1) weight unit, \(unit.rawValue)")
             }
         }
-        .padding(.horizontal, 6)
+        .padding(.leading, 6)
+        .padding(.trailing, unit == nil ? 6 : 0)
         .frame(maxWidth: .infinity, minHeight: 44)
         .background(LiftStyle.field, in: RoundedRectangle(cornerRadius: 11))
         .overlay(RoundedRectangle(cornerRadius: 11).stroke(focus == key ? accent : .clear, lineWidth: 2))
