@@ -157,6 +157,96 @@ it("copies completed history and per-set targets in resumable pages, pins the id
   ).toHaveLength(11);
 });
 
+it("resumes an interrupted import without leaking rows or overwriting an offline edit", async () => {
+  const t = setup();
+  const firstWorkoutId = await t.run(async ({ db }) => {
+    const userId = await db.insert("users", {
+      workosId: "legacy",
+      email,
+      emailVerifiedAt: 1,
+      unit: "lb",
+      createdAt: 1,
+    });
+    const addWorkout = (startedAt: number) =>
+      db.insert("workoutSessions", {
+        userId,
+        status: "completed",
+        startedAt,
+        completedAt: startedAt + 1,
+        noteBody: "Legacy note",
+      });
+
+    const firstId = await addWorkout(10);
+    for (let i = 0; i < 8; i++) await addWorkout(12 + i * 2);
+    return firstId;
+  });
+  const firstClient = t.withIdentity(identity);
+  for (let i = 0; i < 5; i++) {
+    expect(
+      await (await firstClient.fetch("/sync/bootstrap", bootstrap)).json(),
+    ).toEqual({ status: "more" });
+  }
+  const partial = await (await firstClient.fetch("/sync/pull")).json();
+  const workouts = partial.items.filter(
+    (item: { aggregateType: string }) => item.aggregateType === "workout",
+  );
+  expect(workouts).toHaveLength(8);
+  expect(
+    await t.run((ctx) => ctx.db.query("nativeAccountLinks").unique()),
+  ).toMatchObject({ stage: "workoutSessions" });
+
+  // The device loses its authenticated connection. Neither the anonymous
+  // retry nor another subject with the same email can advance this import.
+  expect((await t.fetch("/sync/bootstrap", bootstrap)).status).toBe(401);
+  const otherClient = t.withIdentity({ ...identity, subject: "other_user" });
+  expect(
+    await (await otherClient.fetch("/sync/bootstrap", bootstrap)).json(),
+  ).toEqual({ status: "needs_review" });
+  expect((await (await otherClient.fetch("/sync/pull")).json()).items).toEqual(
+    [],
+  );
+
+  // Use a fresh client to model a restarted app. The server owns the cursor
+  // and the original subject retains the link even after an email change.
+  const resumed = t.withIdentity({ ...identity, email: "new@example.com" });
+  const edited = workouts.find(
+    (item: { aggregateId: string }) => item.aggregateId === firstWorkoutId,
+  );
+  edited.doc.workout.details.notes = "Edited offline";
+  edited.doc.workout.updatedAt = 100;
+  const pushEdit = {
+    method: "POST",
+    body: JSON.stringify({
+      ops: [
+        { ...edited, opId: "offline-note", baseVersion: 1, updatedAt: 100 },
+      ],
+    }),
+  };
+  expect((await resumed.fetch("/sync/push", pushEdit)).status).toBe(200);
+  expect(
+    await (await resumed.fetch("/sync/bootstrap", bootstrap)).json(),
+  ).toEqual({ status: "more" });
+  expect(
+    await (await resumed.fetch("/sync/bootstrap", bootstrap)).json(),
+  ).toEqual({ status: "ready" });
+  expect((await resumed.fetch("/sync/push", pushEdit)).status).toBe(200);
+
+  const final = await (await resumed.fetch("/sync/pull")).json();
+  expect(final.items).toHaveLength(10);
+  const changes = await (
+    await resumed.fetch("/sync/pull?cursor=" + partial.cursor)
+  ).json();
+  expect(changes.items).toHaveLength(2);
+  expect(changes.items[0]).toMatchObject({
+    aggregateId: firstWorkoutId,
+    version: 2,
+    doc: { workout: { details: { notes: "Edited offline" } } },
+  });
+  expect((await (await otherClient.fetch("/sync/pull")).json()).items).toEqual(
+    [],
+  );
+});
+
 it("keeps custom exercises, stations, notes and activity-only events in the iOS pull format", async () => {
   const t = setup();
   await t.run(async ({ db }) => {

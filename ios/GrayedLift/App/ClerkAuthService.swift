@@ -29,7 +29,8 @@ final class ClerkAuthService: Sendable {
         @MainActor
         func bearerToken() async throws -> String? {
             guard let session = Clerk.shared.session, session.user?.id == accountId else { return nil }
-            let token = try await session.getToken()
+            // Convex needs the audience and verified-email claims from its JWT template.
+            let token = try await session.getToken(.init(template: "convex"))
             guard Clerk.shared.session?.id == session.id else { return nil }
             return token
         }
