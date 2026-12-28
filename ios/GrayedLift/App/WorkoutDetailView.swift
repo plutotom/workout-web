@@ -1,10 +1,12 @@
 import GrayedCore
+import GrayedStore
 import SwiftUI
 
 struct WorkoutDetailView: View {
     let workoutId: String
     let justFinished: Bool
     let onDeleted: () -> Void
+    let onResumed: () -> Void
 
     @Environment(AppContainer.self) private var container
     @State private var updateResolved = false
@@ -67,10 +69,20 @@ struct WorkoutDetailView: View {
                         if !workout.exercises.isEmpty && (!justFinished || workout.workout.templateId != nil) {
                             Button("Save as New Template", systemImage: "plus.rectangle.on.rectangle") { saveTemplate = true }
                         }
+                        let unit = container.settings.defaultUnit
+                        let volume = workout.exercises.flatMap(\.sets).filter(\.isCompleted).reduce(0.0) {
+                            $0 + $1.weight.converted(to: unit).value * Double($1.reps)
+                        }
+                        if volume > 0 { LabeledContent("Volume", value: "\(volume.formatted()) \(unit.rawValue)") }
                         LabeledContent("Started", value: WorkoutFormat.timestamp(workout.workout.startedAt))
                         if let endedAt = workout.workout.endedAt {
                             LabeledContent("Finished", value: WorkoutFormat.timestamp(endedAt))
                         }
+                    }
+                    if let entry = container.health.state.linked(to: workoutId) {
+                        HealthMetrics(entry: entry, health: container.health)
+                    } else {
+                        RelinkRecordings(workout: workout, health: container.health)
                     }
                     ForEach(workout.exercises, id: \.exercise.id) { section in
                         Section(container.name(for: section.exercise.exerciseId)) {
@@ -83,9 +95,14 @@ struct WorkoutDetailView: View {
                             }
                             ForEach(section.sets) { set in
                                 LabeledContent("Set \(set.position + 1)") {
-                                    Text(WorkoutFormat.setLine(set))
-                                        .font(.body.weight(.medium).monospacedDigit())
-                                        .foregroundStyle(LiftStyle.ink)
+                                    VStack(alignment: .trailing, spacing: 3) {
+                                        Text(WorkoutFormat.setLine(set))
+                                            .font(.body.weight(.medium).monospacedDigit())
+                                            .foregroundStyle(LiftStyle.ink)
+                                        if let plates = set.plates {
+                                            Text(plates.breakdown).font(.caption).foregroundStyle(.secondary)
+                                        }
+                                    }
                                 }
                                 .frame(minHeight: 44)
                             }
@@ -97,7 +114,23 @@ struct WorkoutDetailView: View {
                 ContentUnavailableView("Workout unavailable", systemImage: "dumbbell")
             }
         }
+        .safeAreaInset(edge: .top) {
+            if justFinished, container.activeWorkout == nil, let workout, let end = workout.workout.endedAt {
+                let expiry = Date(timeIntervalSince1970: Double(end) / 1000 + 7)
+                BeforeDeadline(expiry) {
+                    if workout.canResume(at: GrayedStore.nowMilliseconds()) {
+                        HStack {
+                            Text("Workout finished ·").font(.headline)
+                            Button("Undo", action: reopen).frame(minWidth: 44, minHeight: 44)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .background(LiftStyle.accentWash)
+                    }
+                }
+            }
+        }
         .sheet(isPresented: $saveTemplate) { TemplateEditor(workout: workout) }
+        .reviewBanner(container.health)
         .navigationTitle(justFinished ? "Workout Saved" : "Workout Details")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
@@ -113,11 +146,16 @@ struct WorkoutDetailView: View {
             }
         }
         .toolbar {
-            if workout != nil {
+            if let workout {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu("More", systemImage: "ellipsis") {
-                        Button("Delete Workout", systemImage: "trash", role: .destructive) {
-                            confirmDelete = true
+                    TimelineView(.explicit([Date.distantPast, workout.resumeDeadline])) { _ in
+                        Menu("More", systemImage: "ellipsis") {
+                            if container.activeWorkout == nil, workout.canResume(at: GrayedStore.nowMilliseconds()) {
+                                Button("Resume Workout", systemImage: "arrow.uturn.backward", action: reopen)
+                            }
+                            Button("Delete Workout", systemImage: "trash", role: .destructive) {
+                                confirmDelete = true
+                            }
                         }
                     }
                 }
@@ -135,6 +173,15 @@ struct WorkoutDetailView: View {
             Text(actionError ?? "")
         }
         .onAppear { container.reloadLocal() }
+    }
+
+    private func reopen() {
+        do {
+            try container.resumeWorkout(workoutId: workoutId)
+            onResumed()
+        } catch {
+            actionError = error.localizedDescription
+        }
     }
 
     private func summary(_ entry: WorkoutAggregate) -> some View {
@@ -181,6 +228,23 @@ struct WorkoutDetailView: View {
             onDeleted()
         } catch {
             actionError = error.localizedDescription
+        }
+    }
+}
+
+/// Refresh once at expiry, even when the workout was finished between minute ticks.
+struct BeforeDeadline<Content: View>: View {
+    let deadline: Date
+    let content: Content
+
+    init(_ deadline: Date, @ViewBuilder content: () -> Content) {
+        self.deadline = deadline
+        self.content = content()
+    }
+
+    var body: some View {
+        TimelineView(.explicit([Date.distantPast, deadline])) { _ in
+            if Date.now < deadline { content }
         }
     }
 }

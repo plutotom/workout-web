@@ -5,7 +5,8 @@ struct PlateCalculatorView: View {
     let unit: WeightUnit
     let barHundredths: Int64
     let barLabel: String
-    let onApply: ((Weight) -> Void)?
+    let previous: StoredPlateComposition?
+    let onApply: ((Weight, StoredPlateComposition) -> Void)?
 
     @Environment(\.dismiss) private var dismiss
     @State private var editingBar = false
@@ -20,17 +21,20 @@ struct PlateCalculatorView: View {
         barHundredths: Int64,
         barLabel: String,
         startingHundredths: Int64,
-        onApply: ((Weight) -> Void)? = nil
+        stored: StoredPlateComposition? = nil,
+        previous: StoredPlateComposition? = nil,
+        onApply: ((Weight, StoredPlateComposition) -> Void)? = nil
     ) {
         self.unit = unit
         self.barHundredths = barHundredths
         self.barLabel = barLabel
+        self.previous = previous
         self.onApply = onApply
         _session = State(
             initialValue: PlateComposition.createSession(
                 targetHundredths: startingHundredths,
                 unit: unit,
-                barWeightHundredths: barHundredths
+                barWeightHundredths: barHundredths, stored: stored, previous: previous
             )
         )
     }
@@ -56,6 +60,14 @@ struct PlateCalculatorView: View {
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
+                    Picker("Loading", selection: Binding(get: { session.loading }, set: { loading in
+                        session.loading = loading
+                        session = PlateComposition.changingBar(in: session, to: loading == .barbell ? barHundredths : 0)
+                    })) {
+                        Text("Barbell").tag(PlateLoading.barbell)
+                        Text("Machine · per side").tag(PlateLoading.machine)
+                        Text("Single stack").tag(PlateLoading.stack)
+                    }
                     barPicker
                 }
                 if session.mode == .toPlates {
@@ -65,6 +77,10 @@ struct PlateCalculatorView: View {
                 }
                 Section("Result") {
                     result
+                    if applicableWeight != nil, let previous,
+                       let change = PlateComposition.snapshot(session).changes(from: previous) {
+                        Text(change).foregroundStyle(.secondary)
+                    }
                 }
             }
             .scrollDismissesKeyboard(.interactively)
@@ -79,22 +95,31 @@ struct PlateCalculatorView: View {
             .safeAreaInset(edge: .bottom) {
                 if onApply != nil {
                     ActionBar {
-                        PrimaryAction(applicableWeight.map { "Use \($0.formattedWithUnit)" } ?? "Use Weight", action: apply)
-                            .disabled(applicableWeight == nil)
+                        AdaptiveRow {
+                            if let applicableWeight {
+                                Text(applicableWeight.formattedWithUnit).font(.headline.monospacedDigit())
+                                    .fixedSize(horizontal: true, vertical: false)
+                            }
+                            PrimaryAction("Apply to Set", action: apply)
+                                .disabled(applicableWeight == nil)
+                        }
                     }
                 }
             }
         }
     }
 
+    private var baseName: String { session.loading == .barbell ? "Bar weight" : "Starting resistance" }
+    private var suffix: String { session.loading == .stack ? "" : " per side" }
+
     private var barPicker: some View {
         let presets = StandardPlates.barPresetsHundredths(for: unit)
         let current = Weight(hundredths: session.barHundredths, unit: unit)
         let custom = !presets.contains(session.barHundredths)
         return VStack(alignment: .leading, spacing: 8) {
-            LabeledContent("Bar weight (\(unit.rawValue))") {
-                Text(session.barHundredths == 0 ? "No bar" :
-                     session.barHundredths == barHundredths ? barLabel : current.formattedWithUnit)
+            LabeledContent("\(baseName) (\(unit.rawValue))") {
+                Text(session.barHundredths == 0 ? "None" :
+                     session.loading == .barbell && session.barHundredths == barHundredths ? barLabel : current.formattedWithUnit)
                     .font(.subheadline)
             }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 4)], spacing: 4) {
@@ -103,17 +128,17 @@ struct PlateCalculatorView: View {
                             selected: session.barHundredths == value) {
                         session = PlateComposition.changingBar(in: session, to: value)
                     }
-                    .accessibilityLabel(value == 0 ? "No bar" : Weight(hundredths: value, unit: unit).formattedWithUnit)
+                    .accessibilityLabel(value == 0 ? "None" : Weight(hundredths: value, unit: unit).formattedWithUnit)
                 }
                 barPill("+", selected: custom) {
                     customBar = custom ? WeightInput.text(for: current) : ""
                     editingBar = true
                 }
-                .accessibilityLabel("Custom bar weight")
+                .accessibilityLabel("Custom \(baseName.lowercased())")
             }
         }
         .padding(.vertical, 4)
-        .alert("Custom bar weight (\(unit.rawValue))", isPresented: $editingBar) {
+        .alert("Custom \(baseName.lowercased()) (\(unit.rawValue))", isPresented: $editingBar) {
             TextField("Weight", text: $customBar).keyboardType(.decimalPad)
             Button("Cancel", role: .cancel) {}
             Button("Use Weight") {
@@ -155,25 +180,25 @@ struct PlateCalculatorView: View {
     }
 
     private var targetSection: some View {
-        Section("Total with bar (\(unit.rawValue))") {
+        Section("Total weight (\(unit.rawValue))") {
             TextField("Target weight", text: targetBinding)
                 .keyboardType(.decimalPad)
                 .frame(minHeight: 44)
             if let solved, solved.feasible {
-                ForEach(solved.perSide, id: \.plateHundredths) { plate in
-                    Text("\(plate.count) × \(Weight(hundredths: plate.plateHundredths, unit: unit).formattedWithUnit) per side")
+                ForEach(PlateComposition.perSide(from: session.counts, platesHundredths: plates), id: \.plateHundredths) { plate in
+                    Text("\(plate.count) × \(Weight(hundredths: plate.plateHundredths, unit: unit).formattedWithUnit)\(suffix)")
                 }
                 if solved.perSide.isEmpty {
-                    Text(session.barHundredths == 0 ? "No plates" : "Empty bar")
+                    Text("No plates")
                 }
             }
         }
     }
 
     private var plateSteppers: some View {
-        Section("Per side") {
+        Section(session.loading == .stack ? "Stack" : "Per side") {
             ForEach(plates, id: \.self) { plate in
-                Stepper(value: countBinding(plate), in: 0...20) {
+                Stepper(value: countBinding(plate), in: 0...max(20, session.counts[plate] ?? 0)) {
                     Text("\(Weight(hundredths: plate, unit: unit).formattedWithUnit) × \(session.counts[plate] ?? 0)")
                         .frame(minHeight: 44, alignment: .leading)
                 }
@@ -187,14 +212,14 @@ struct PlateCalculatorView: View {
             Text(Weight(hundredths: PlateComposition.sessionTotalHundredths(session), unit: unit).formattedWithUnit)
         } else if let solved {
             if !solved.feasible {
-                Text("Below the bar. Nothing to load.")
+                Text("Below the starting weight.")
             } else if solved.exact {
                 Text(Weight(hundredths: solved.loadedTotalHundredths, unit: unit).formattedWithUnit)
             } else {
                 Text("Loads \(Weight(hundredths: solved.loadedTotalHundredths, unit: unit).formattedWithUnit). \(Weight(hundredths: solved.remainderHundredths, unit: unit).formattedWithUnit) short.")
             }
         } else {
-            Text("Enter a total weight to see the plates per side.")
+            Text("Enter a total weight to see the plates\(suffix).")
         }
     }
 
@@ -218,7 +243,8 @@ struct PlateCalculatorView: View {
 
     private var solved: WeightToPlates? {
         guard let targetHundredths else { return nil }
-        return PlateCalculator.solveWeightToPlates(targetHundredths: targetHundredths, config: config)
+        return PlateCalculator.solveWeightToPlates(targetHundredths: targetHundredths, config: config,
+                                                   loading: session.loading)
     }
 
     private var modeBinding: Binding<PlateCalculatorMode> {
@@ -263,12 +289,13 @@ struct PlateCalculatorView: View {
         } else {
             return nil
         }
+        guard hundredths <= WeightInput.maximumHundredths else { return nil }
         return Weight(hundredths: hundredths, unit: unit)
     }
 
     private func apply() {
         guard let applicableWeight else { return }
-        onApply?(applicableWeight)
+        onApply?(applicableWeight, PlateComposition.snapshot(session))
         dismiss()
     }
 }

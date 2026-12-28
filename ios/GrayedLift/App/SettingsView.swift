@@ -17,6 +17,17 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            NavigationLink {
+                HealthSettings(health: container.health)
+            } label: {
+                let state = container.health.state
+                LabeledContent {
+                    Text(state.connected ? (state.automatic ? "Automatic" : "Manual") : "Not connected")
+                        .font(.subheadline)
+                } label: {
+                    Label("Apple Health", systemImage: "heart.fill")
+                }
+            }
             Section("Default unit") {
                 Picker("Unit", selection: Binding(
                     get: { unit },
@@ -205,7 +216,26 @@ private struct AccountSettingsSection: View {
     }
 }
 
+private struct BackupDocument: FileDocument {
+    static let readableContentTypes: [UTType] = [.json]
+    let data: Data
+
+    init(data: Data) { self.data = data }
+    init(configuration: ReadConfiguration) throws {
+        guard let data = configuration.file.regularFileContents else { throw DeviceBackup.ImportError.invalid }
+        self.data = data
+    }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: data)
+    }
+}
+
 private struct BackupImportSection: View {
+    @Environment(AppContainer.self) private var current
+    @State private var document: BackupDocument?
+    @State private var exporting = false
+    @State private var filename = ""
+    @State private var saved = false
     @Environment(\.deviceLibrary) private var library
     @Environment(\.showDeviceWorkouts) private var showDeviceWorkouts
     @Environment(\.dismiss) private var dismiss
@@ -221,7 +251,19 @@ private struct BackupImportSection: View {
             if busy {
                 ProgressView("Processing backup…")
             } else {
-                Button("Import Account Backup", systemImage: "square.and.arrow.down") { choosing = true }
+                if let library {
+                    Button("Export Device Workouts", systemImage: "square.and.arrow.up") {
+                        export(library, label: "Device")
+                    }
+                    .frame(minHeight: 44)
+                }
+                if current.ownerId != AppContainer.localOwnerId {
+                    Button("Export Account Workouts", systemImage: "square.and.arrow.up") {
+                        export(current, label: "Account")
+                    }
+                    .frame(minHeight: 44)
+                }
+                Button("Import Backup", systemImage: "square.and.arrow.down") { choosing = true }
                     .frame(minHeight: 44)
                 #if targetEnvironment(simulator) && DEBUG
                 if let file = stagedBackup, FileManager.default.fileExists(atPath: file.path) {
@@ -230,10 +272,22 @@ private struct BackupImportSection: View {
                 #endif
             }
         } header: {
-            Text("Device backup")
+            Text("Backups")
         } footer: {
-            Text("Choose the JSON backup from the old app. Imported workouts and templates stay on this device, separate from your signed-in account.")
+            Text("Each file contains one library’s saved workouts, templates, equipment, settings and saved Apple Health summaries and decisions. Log any unfinished entries first. Keep the unencrypted JSON file private. Backups from either app restore to Device Workouts only.")
         }
+        .fileExporter(isPresented: $exporting, document: document, contentType: .json,
+                      defaultFilename: filename) { outcome in
+            document = nil
+            switch outcome {
+            case .success: saved = true
+            case .failure(let error): failure = error.localizedDescription
+            }
+        }
+        .onChange(of: exporting) { _, visible in if !visible { document = nil } }
+        .alert("Backup Saved", isPresented: $saved) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(filename) }
         .fileImporter(isPresented: $choosing, allowedContentTypes: [.json]) { selection in
             switch selection {
             case .success(let url): read(url)
@@ -244,7 +298,7 @@ private struct BackupImportSection: View {
             Button("Import") { restore(backup) }
             Button("Cancel", role: .cancel) {}
         } message: { backup in
-            Text("Templates: \(backup.templateCount)\nCompleted workouts: \(backup.workoutCount)\nUnfinished or abandoned workouts skipped: \(backup.skippedCount)\n\nExisting records stay unchanged.")
+            Text("Templates: \(backup.templateCount)\nCompleted workouts: \(backup.workoutCount)\n\(backup.hasActiveWorkout ? "Includes a workout in progress." : "Unfinished or abandoned workouts skipped: " + String(backup.skippedCount))\n\nExisting records stay unchanged.")
         }
         .alert("Import Complete", isPresented: showing($result), presenting: result) { _ in
             Button("View Device Workouts") {
@@ -252,9 +306,9 @@ private struct BackupImportSection: View {
                 dismiss()
             }
         } message: { imported in
-            Text("Templates added: \(imported.templates)\nWorkouts added: \(imported.workouts)\n\nExisting records were skipped.")
+            Text("Templates added: \(imported.templates)\nWorkouts added: \(imported.workouts)\n\nExisting records were skipped.\(imported.skippedActive ? " Finish the current workout and import again to restore the in-progress workout." : "")")
         }
-        .alert("Couldn’t Import Backup", isPresented: showing($failure)) {
+        .alert("Backup Failed", isPresented: showing($failure)) {
             Button("OK", role: .cancel) {}
         } message: { Text(failure ?? "") }
     }
@@ -268,6 +322,28 @@ private struct BackupImportSection: View {
 
     private func showing<T>(_ value: Binding<T?>) -> Binding<Bool> {
         Binding(get: { value.wrappedValue != nil }, set: { if !$0 { value.wrappedValue = nil } })
+    }
+
+    private func export(_ source: AppContainer, label: String) {
+        guard let store = source.store else {
+            failure = "This library is unavailable."
+            return
+        }
+        let owner = source.ownerId
+        busy = true
+        Task {
+            defer { busy = false }
+            do {
+                let data = try await Task.detached(priority: .userInitiated) {
+                    try DeviceBackup.export(from: store, ownerId: owner)
+                }.value
+                guard !Task.isCancelled else { return }
+                let stamp = Date.now.ISO8601Format().replacingOccurrences(of: ":", with: "-")
+                filename = "Grayed Lift \(label) \(stamp).json"
+                document = BackupDocument(data: data)
+                exporting = true
+            } catch { failure = error.localizedDescription }
+        }
     }
 
     private func read(_ file: URL) {

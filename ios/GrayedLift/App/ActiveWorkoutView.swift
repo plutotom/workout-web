@@ -17,7 +17,7 @@ struct ActiveWorkoutView: View {
     @State private var pickedExercise: CatalogExercise?
     @State private var showPicker = false
     @State private var collapsed = false
-    @State private var folded: Set<String> = []
+    @State private var folds: WorkoutFolds?
     @State private var replacing: WorkoutExercise?
     @State private var keyboardVisible = false
     @State private var calculator = false
@@ -220,7 +220,10 @@ struct ActiveWorkoutView: View {
         } message: {
             Text(actionError ?? "")
         }
-        .onAppear { workout = container.workout(id: workoutId) }
+        .onAppear {
+            folds = WorkoutFolds(ownerId: container.ownerId, workoutId: workoutId)
+            workout = container.workout(id: workoutId)
+        }
     }
 
     private func disclosure(_ closed: Bool) -> some View {
@@ -239,7 +242,7 @@ struct ActiveWorkoutView: View {
 
     private func sessionHeader(_ workout: WorkoutAggregate) -> some View {
         let start = Date(timeIntervalSince1970: Double(workout.workout.startedAt) / 1000)
-        let title = container.templates.first { $0.template.id == workout.workout.templateId }?.template.name
+        let title = workout.workout.details?.title ?? container.templates.first { $0.template.id == workout.workout.templateId }?.template.name
         let total = workout.exercises.reduce(0) { $0 + $1.sets.count }
         return VStack(alignment: .leading, spacing: 10) {
             AdaptiveRow {
@@ -277,14 +280,12 @@ struct ActiveWorkoutView: View {
         let title = container.name(for: exercise.exerciseId)
         let equipment = container.customExercises.first { $0.id == exercise.exerciseId }?.equipment
         let name = equipment.map { "\(title) · \($0)" } ?? title
-        let closed = folded.contains(exercise.id)
+        let closed = folds?.folded.contains(exercise.id) == true
         return Section {
             HStack(spacing: 10) {
                 Button {
                     focus = nil
-                    withAnimation {
-                        if closed { folded.remove(exercise.id) } else { folded.insert(exercise.id) }
-                    }
+                    withAnimation { folds?.toggle(exercise.id) }
                 } label: {
                     HStack {
                         disclosure(closed)
@@ -344,14 +345,37 @@ struct ActiveWorkoutView: View {
                     .padding(.bottom, 4)
                 }
                 ForEach(section.sets) { set in
-                    setRow(set, in: section)
-                        .id(set.id)
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            Button("Delete", role: .destructive) { removeSet(set.id) }
+                    VStack(alignment: .leading, spacing: 0) {
+                        setRow(set, in: section)
+                        let setup = set.isCompleted ? set.plates : entry(for: set).plates
+                        if setup != nil || WorkoutFormat.loadType(for: exercise.exerciseId) != .bodyweight {
+                            Button {
+                                focus = nil
+                                plateSet = set
+                            } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Label(setup?.breakdown ?? "Plates", systemImage: "circle.circle")
+                                    if let prior = previousSet(for: set, in: section)?.plates,
+                                       let change = setup?.changes(from: prior) {
+                                        Text(change)
+                                    }
+                                }
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                            }
+                            .padding(.leading, typeSize.isAccessibilitySize ? 0 : 40)
+                            .accessibilityHint("Open plate calculator for set \(set.position + 1)")
                         }
-                        .contextMenu {
-                            Button("Delete Set", systemImage: "trash", role: .destructive) { deletingSet = set }
-                        }
+                    }
+                    .id(set.id)
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button("Delete", role: .destructive) { removeSet(set.id) }
+                    }
+                    .contextMenu {
+                        Button("Delete Set", systemImage: "trash", role: .destructive) { deletingSet = set }
+                    }
                 }
                 suggestions(section)
                 AdaptiveRow {
@@ -364,19 +388,6 @@ struct ActiveWorkoutView: View {
                             .contentShape(Rectangle())
                     }
                     .accessibilityHint("Adds another set to \(name)")
-                    if WorkoutFormat.usesBar(for: exercise.exerciseId),
-                       let set = section.sets.first(where: { $0.id == focus?.id && !$0.isCompleted })
-                            ?? section.sets.first(where: { !$0.isCompleted }) {
-                        Button {
-                            plateSet = set
-                        } label: {
-                            Label("Plates", systemImage: "circle.circle")
-                                .font(.subheadline.weight(.medium))
-                                .frame(maxWidth: .infinity, minHeight: 48)
-                                .contentShape(Rectangle())
-                        }
-                        .accessibilityLabel("Plate calculator for set \(set.position + 1)")
-                    }
                 }
             }
         }
@@ -449,7 +460,20 @@ struct ActiveWorkoutView: View {
                 .keyboardType(field == .weight ? .decimalPad : .numberPad)
                 .focused($focus, equals: key)
                 .accessibilityLabel("Set \(set.position + 1) \(label) \(unit?.rawValue ?? "")")
-            if let unit { Text(unit.rawValue).font(.caption).foregroundStyle(.secondary) }
+            if let unit {
+                Menu {
+                    ForEach(WeightUnit.allCases, id: \.self) { choice in
+                        Button(choice.rawValue) {
+                            var draft = entry(for: set)
+                            draft.unit = choice
+                            container.activeSetDrafts[set.id] = draft
+                        }
+                    }
+                } label: {
+                    Text(unit.rawValue).font(.caption).frame(minWidth: 44, minHeight: 44)
+                }
+                .accessibilityLabel("Set \(set.position + 1) weight unit, \(unit.rawValue)")
+            }
         }
         .padding(.horizontal, 6)
         .frame(maxWidth: .infinity, minHeight: 44)
@@ -533,12 +557,12 @@ struct ActiveWorkoutView: View {
     private func suggestions(_ section: WorkoutExerciseAggregate) -> some View {
         if let set = section.sets.first(where: { !$0.isCompleted }), entry(for: set).isEmpty {
             if let previous = section.sets.last(where: \.isCompleted) {
-                suggestion("Repeat last set", set: set, weight: previous.weight, reps: previous.reps)
+                suggestion("Repeat last set", set: set, weight: previous.weight, reps: previous.reps, plates: previous.plates)
             } else if let workout, let match = RememberedWeightSelector.suggestion(
                 in: container.history, workout: workout.workout, section: section,
                 defaultPlaceId: container.places.first(where: \.isDefault)?.id, hasDraft: false
             ) {
-                suggestion("Last time", set: set, weight: match.weight, reps: match.reps)
+                suggestion("Last time", set: set, weight: match.weight, reps: match.reps, plates: match.plates)
             }
             if let target = set.templateSlot?.target, !SetDraft(target).isEmpty {
                 Button("Restore template values") { container.activeSetDrafts[set.id] = nil }.frame(minHeight: 44)
@@ -546,14 +570,20 @@ struct ActiveWorkoutView: View {
         }
     }
 
-    private func suggestion(_ label: String, set: WorkoutSet, weight: Weight, reps: Int) -> some View {
+    private func suggestion(_ label: String, set: WorkoutSet, weight: Weight, reps: Int, plates: StoredPlateComposition?) -> some View {
         Button {
-            container.activeSetDrafts[set.id] = SetDraft(SetTarget(reps: reps, weight: weight))
+            var draft = SetDraft(SetTarget(reps: reps, weight: weight))
+            draft.plates = plates
+            container.activeSetDrafts[set.id] = draft
         } label: {
             Label("\(label) · \(weight.formattedWithUnit) × \(reps)", systemImage: "arrow.up.circle")
                 .font(.subheadline)
                 .frame(minHeight: 44)
         }
+    }
+
+    private func previousSet(for set: WorkoutSet, in section: WorkoutExerciseAggregate) -> WorkoutSet? {
+        section.sets.last { $0.position < set.position && $0.isCompleted }
     }
 
     private func plateSheet(_ set: WorkoutSet) -> some View {
@@ -565,10 +595,21 @@ struct ActiveWorkoutView: View {
             barHundredths: bar.hundredths,
             barLabel: bar.label,
             startingHundredths: WeightInput.hundredths(from: editor.weight) ?? 0,
-            onApply: { weight in
+            stored: editor.plates,
+            previous: workout?.exercises.first { $0.exercise.id == set.workoutExerciseId }
+                .flatMap { previousSet(for: set, in: $0)?.plates },
+            onApply: { weight, plates in
+                do {
+                    workout = try container.applyPlates(workoutId: workoutId, setId: set.id, weight: weight, plates: plates)
+                } catch {
+                    actionError = error.localizedDescription
+                    return
+                }
+                guard !set.isCompleted else { return }
                 var edited = editor
                 edited.weight = WeightInput.text(for: weight)
                 edited.unit = weight.unit
+                edited.plates = plates
                 container.activeSetDrafts[set.id] = edited
             }
         )
@@ -576,16 +617,20 @@ struct ActiveWorkoutView: View {
 
     private func entry(for set: WorkoutSet) -> SetDraft {
         if let draft = container.activeSetDrafts[set.id] { return draft }
-        if set.templateSlot == nil && set.reps > 0 {
-            return SetDraft(SetTarget(reps: set.reps, weight: set.weight))
+        if set.isCompleted || (set.templateSlot == nil && set.reps > 0) {
+            var draft = SetDraft(SetTarget(reps: set.reps, weight: set.weight))
+            draft.plates = set.plates
+            return draft
         }
         var draft = SetDraft(pending: set)
-        if !set.isCompleted, draft.weight.isEmpty, let workout,
-           let section = workout.exercises.first(where: { $0.exercise.id == set.workoutExerciseId }),
-           let match = RememberedWeightSelector.suggestion(in: container.history, workout: workout.workout,
+        if draft.plates == nil, let workout,
+           let section = workout.exercises.first(where: { $0.exercise.id == set.workoutExerciseId }) {
+            if let previous = previousSet(for: set, in: section) {
+                draft.suggest(previous.weight, plates: previous.plates)
+            } else if let match = RememberedWeightSelector.suggestion(in: container.history, workout: workout.workout,
                section: section, defaultPlaceId: container.places.first(where: \.isDefault)?.id, hasDraft: false) {
-            draft.weight = WeightInput.text(for: match.weight)
-            draft.unit = match.weight.unit
+                draft.suggest(match.weight, plates: match.plates)
+            }
         }
         return draft
     }
@@ -660,7 +705,8 @@ struct ActiveWorkoutView: View {
     private func saveSet(_ set: WorkoutSet, weight: Weight, reps: Int) {
         do {
             workout = try container.logSet(workoutId: workoutId, workoutExerciseId: set.workoutExerciseId,
-                                           setId: set.id, weight: weight, reps: reps)
+                                           setId: set.id, weight: weight, reps: reps,
+                                           plates: set.isCompleted ? set.plates : entry(for: set).plates)
             focus = nil
         } catch { actionError = error.localizedDescription }
     }

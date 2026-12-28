@@ -162,7 +162,7 @@ New tables live beside old ones until cutover.
 | **1. Logger MVP**          | Quick Start, logging, exercise library, plate calculator, history, edit finished workouts, settings      |
 | **2. Your edge**           | Places, machines, remembered weights, templates + sticky notes, dashboard, weekly goal                   |
 | **2.5 Social + cutover**   | Feed, follows, reactions, comments, push notifications, copy template from post, old-data migration      |
-| **3. Body data**           | Write to Health, Health import (Strava model, maybe into feed), Watch companion                          |
+| **3. Body data**           | Read-only HealthKit import and lifting links on device. Record separately in Apple Workout. No exports, feed or Watch integration.                          |
 | **4. Insights**            | Lift pages, Insights views, recap, share image, backup/restore, rest timer if wanted                     |
 | **5. Notes + AI**          | Note Workout, parser, preview/correction, on-device AI drafting                                          |
 

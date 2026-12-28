@@ -149,3 +149,94 @@ struct StageTwoTests {
         #expect(dashboard.days.map(\.count) == [0, 3, 0, 0, 0, 0, 0])
     }
 }
+
+extension StageTwoTests {
+    @Test func resumeAfterRestartRestoresPendingSlotsAtomically() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let logged: WorkoutAggregate
+        let finished: WorkoutAggregate
+        do {
+            let store = GrayedStore(database: try DatabaseManager.openQueue(atPath: file.path))
+            let template = SampleData.pushTemplate
+            try store.saveTemplateAggregate(template, accountId: owner)
+            let start = try store.activeOrNewWorkout(ownerId: owner, accountId: owner,
+                templateId: template.template.id, now: 1000)
+            let id = start.workout.id
+            let row = start.exercises[0].exercise.id
+            _ = try store.addExercise(workoutId: id, ownerId: owner, exerciseId: "builtin:squat",
+                                      accountId: owner, now: 1100)
+            logged = try store.logSet(workoutId: id, ownerId: owner, workoutExerciseId: row,
+                weight: Weight(hundredths: 9000, unit: .kg), reps: 8, accountId: owner, now: 1200)
+            finished = try store.finishWorkout(workoutId: id, ownerId: owner, accountId: owner, now: 1300)
+        }
+        let store = GrayedStore(database: try DatabaseManager.openQueue(atPath: file.path))
+        let id = finished.workout.id
+        let before = try store.fetchAllOutbox()
+        try store.database.writer.write { db in
+            try db.execute(sql: """
+                CREATE TRIGGER fail_resume BEFORE INSERT ON outbox
+                BEGIN SELECT RAISE(ABORT, 'simulated interruption'); END
+                """)
+        }
+        #expect(throws: DatabaseError.self) {
+            try store.resumeWorkout(workoutId: id, ownerId: owner, accountId: owner, now: 1500)
+        }
+        #expect(try store.fetchAllOutbox() == before)
+        #expect(try store.completedWorkouts(ownerId: owner) == [finished])
+        try store.database.writer.write { db in try db.execute(sql: "DROP TRIGGER fail_resume") }
+        let active = try store.resumeWorkout(workoutId: id, ownerId: owner, accountId: owner, now: 3_601_299)
+        #expect(active.exercises == logged.exercises)
+        #expect(try store.fetchActiveWorkout(ownerId: owner) == active)
+        let op = try #require(try store.fetchPendingOutbox(accountId: owner).last { $0.aggregateId == id })
+        #expect(try JSONDecoder().decode(WorkoutAggregate.self, from: Data(op.payload.utf8)) == active)
+    }
+
+    @Test func resumeGuardsAreEnforcedInsideTheWrite() throws {
+        let store = GrayedStore(database: try DatabaseManager.inMemory())
+        let row = SampleData.completedWorkout
+        let end = try #require(row.workout.endedAt)
+        try store.saveWorkoutAggregate(row, accountId: owner)
+        let id = row.workout.id
+        for time in [end - 1, end + 3_600_000] {
+            #expect(throws: WorkoutCommandError.resumeUnavailable) {
+                try store.resumeWorkout(workoutId: id, ownerId: owner, accountId: owner, now: time)
+            }
+        }
+        #expect(throws: WorkoutCommandError.wrongOwner) {
+            try store.resumeWorkout(workoutId: id, ownerId: other, accountId: other, now: end)
+        }
+        let current = try store.activeOrNewWorkout(ownerId: owner, accountId: owner, now: end)
+        #expect(throws: WorkoutCommandError.alreadyActive) {
+            try store.resumeWorkout(workoutId: id, ownerId: owner, accountId: owner, now: end)
+        }
+        #expect(try store.fetchActiveWorkout(ownerId: owner) == current)
+        #expect(try store.completedWorkouts(ownerId: owner) == [row])
+        #expect(try store.fetchAllOutbox().count == 2)
+    }
+}
+
+extension HealthLedgerTests {
+    @Test func resumingPreservesWatchLinkAndHistoryEdits() throws {
+        let store = GrayedStore(database: try DatabaseManager.inMemory())
+        let owner = lift.workout.ownerId
+        let id = lift.workout.id
+        let end = try #require(lift.workout.endedAt)
+        let watch = try #require(sample())
+        var ledger = initial
+        ledger.reconcile([watch], workouts: [lift])
+        try store.saveWorkoutAggregate(lift, accountId: owner)
+        var edit = lift
+        edit.exercises[0].sets[0].reps = 12
+        let edited = try store.saveFinishedWorkout(edit, ownerId: owner, accountId: owner, now: end + 1)
+        let active = try store.resumeWorkout(workoutId: id, ownerId: owner, accountId: owner, now: end + 2)
+        #expect(active.exercises == edited.exercises)
+        ledger.reconcile([], workouts: [active])
+        #expect(ledger.linked(to: id)?.id == watch.id)
+        let done = try store.finishWorkout(workoutId: id, ownerId: owner, accountId: owner, now: end + 300_000)
+        ledger.reconcile([watch], workouts: [done])
+        #expect(ledger.linked(to: id)?.id == watch.id)
+        #expect(ledger.entries.count == 1)
+        #expect(ledger.entries.values.allSatisfy { !$0.visible })
+    }
+}

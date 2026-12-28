@@ -6,6 +6,7 @@ public struct RememberedSet: Codable, Sendable, Equatable, Hashable {
     public var setId: String
     public var position: Int
     public var weight: Weight
+    public var plates: StoredPlateComposition?
     public var reps: Int
     public var completedAt: Int64
 
@@ -15,6 +16,7 @@ public struct RememberedSet: Codable, Sendable, Equatable, Hashable {
         setId: String,
         position: Int,
         weight: Weight,
+        plates: StoredPlateComposition? = nil,
         reps: Int,
         completedAt: Int64
     ) {
@@ -23,6 +25,7 @@ public struct RememberedSet: Codable, Sendable, Equatable, Hashable {
         self.setId = setId
         self.position = position
         self.weight = weight
+        self.plates = plates?.matches(weight) == true ? plates : nil
         self.reps = reps
         self.completedAt = completedAt
     }
@@ -55,7 +58,7 @@ public enum RememberedWeightSelector {
                           (1...999).contains(set.reps), (0...WeightInput.maximumHundredths).contains(set.weight.hundredths)
                     else { continue }
                     let candidate = RememberedSet(workoutId: past.id, workoutExerciseId: row.exercise.id,
-                        setId: set.id, position: set.position, weight: set.weight, reps: set.reps, completedAt: completed)
+                        setId: set.id, position: set.position, weight: set.weight, plates: set.plates, reps: set.reps, completedAt: completed)
                     if let best, tier < best.tier || (tier == best.tier &&
                         !isNewer(candidate: (timestamp, candidate), than: (best.timestamp, best.set))) { continue }
                     best = (tier, timestamp, candidate)
@@ -106,7 +109,7 @@ public enum RememberedWeightSelector {
                         workoutExerciseId: exercise.id,
                         setId: set.id,
                         position: set.position,
-                        weight: set.weight,
+                        weight: set.weight, plates: set.plates,
                         reps: set.reps,
                         completedAt: completedAt
                     )
@@ -162,7 +165,7 @@ public enum RememberedWeightSelector {
                             workoutExerciseId: exercise.id,
                             setId: set.id,
                             position: set.position,
-                            weight: set.weight,
+                            weight: set.weight, plates: set.plates,
                             reps: set.reps,
                             completedAt: completedAt
                         )

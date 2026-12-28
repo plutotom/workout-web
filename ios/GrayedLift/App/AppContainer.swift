@@ -18,6 +18,7 @@ final class AppContainer {
     /// Stable owner for local reads, writes, and outbox rows. Logging does not wait on Clerk.
     static let localOwnerId = "local"
     let ownerId: String
+    let health = HealthImport()
     private(set) var syncing = false
     private(set) var syncMessage = "Saved on this device."
     private(set) var showSyncNotice = false
@@ -145,6 +146,7 @@ final class AppContainer {
             activeSetDrafts = activeSetDrafts.filter { pending.contains($0.key) }
         }
         history = (try? store.completedWorkouts(ownerId: ownerId)) ?? []
+        health.reload(self)
         if let saved = try? store.fetchSettings(ownerId: ownerId) {
             settings = saved
         }
@@ -230,7 +232,16 @@ final class AppContainer {
     }
 
     @discardableResult
-    func logSet(workoutId: String, workoutExerciseId: String, setId: String, weight: Weight, reps: Int) throws -> WorkoutAggregate {
+    func applyPlates(workoutId: String, setId: String, weight: Weight, plates: StoredPlateComposition) throws -> WorkoutAggregate {
+        let result = try requireStore().applyPlates(workoutId: workoutId, ownerId: ownerId, setId: setId,
+                                                    weight: weight, plates: plates, accountId: ownerId)
+        reloadLocal()
+        return result
+    }
+
+    @discardableResult
+    func logSet(workoutId: String, workoutExerciseId: String, setId: String, weight: Weight, reps: Int,
+                plates: StoredPlateComposition?) throws -> WorkoutAggregate {
         let workout = try requireStore().logSet(
             workoutId: workoutId,
             ownerId: ownerId,
@@ -238,6 +249,7 @@ final class AppContainer {
             setId: setId,
             weight: weight,
             reps: reps,
+            plates: plates,
             accountId: ownerId
         )
         reloadLocal()
@@ -277,6 +289,11 @@ final class AppContainer {
         )
         reloadLocal()
         return workout
+    }
+
+    func resumeWorkout(workoutId: String) throws {
+        _ = try requireStore().resumeWorkout(workoutId: workoutId, ownerId: ownerId, accountId: ownerId)
+        reloadLocal()
     }
 
     func discardWorkout(workoutId: String) throws {

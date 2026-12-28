@@ -214,6 +214,13 @@ public struct WorkoutDetails: Codable, Sendable, Equatable, Hashable {
     public var countsTowardGoals: Bool?
     public var distanceMeters: Double?
     public var energyKcal: Double?
+    public var sessionKind: String?
+    public var externalProvider: String?
+    public var externalId: String?
+    public var activityType: String?
+    public var sourceName: String?
+    public var sourceBundleId: String?
+
 
     public init(title: String?, notes: String?, countsTowardGoals: Bool?,
                 distanceMeters: Double?, energyKcal: Double?) {
@@ -307,8 +314,11 @@ public struct WorkoutSet: Codable, Sendable, Equatable, Hashable, Identifiable {
     public var ownerId: String
     public var workoutExerciseId: String
     public var position: Int
-    public var weight: Weight
+    public var weight: Weight {
+        didSet { if weight != oldValue { plates = nil } }
+    }
     public var reps: Int
+    public var plates: StoredPlateComposition?
     public var templateSlot: TemplateSlot?
     public var completedAt: Int64?
     public var createdAt: Int64
@@ -322,6 +332,7 @@ public struct WorkoutSet: Codable, Sendable, Equatable, Hashable, Identifiable {
         position: Int,
         weight: Weight,
         reps: Int,
+        plates: StoredPlateComposition? = nil,
         templateSlot: TemplateSlot? = nil,
         completedAt: Int64? = nil,
         createdAt: Int64,
@@ -334,6 +345,7 @@ public struct WorkoutSet: Codable, Sendable, Equatable, Hashable, Identifiable {
         self.position = position
         self.weight = weight
         self.reps = reps
+        self.plates = plates?.matches(weight) == true ? plates : nil
         self.templateSlot = templateSlot
         self.completedAt = completedAt
         self.createdAt = createdAt

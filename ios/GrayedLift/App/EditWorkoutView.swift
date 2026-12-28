@@ -10,6 +10,7 @@ struct EditWorkoutView: View {
     @State private var draft: WorkoutAggregate?
     @State private var selectedExerciseId: String?
     @State private var editingSet: WorkoutSet?
+    @State private var plates: StoredPlateComposition?
     @State private var weightText = ""
     @State private var repsText = ""
     @State private var switching = DraftSwitch()
@@ -130,8 +131,8 @@ struct EditWorkoutView: View {
                 SetEditor(
                     loadType: WorkoutFormat.loadType(for: section.exercise.exerciseId),
                     unit: container.settings.defaultUnit,
-                    showsPlates: WorkoutFormat.usesBar(for: section.exercise.exerciseId),
-                    weightText: $weightText,
+                    showsPlates: WorkoutFormat.loadType(for: section.exercise.exerciseId) != .bodyweight,
+                    weightText: Binding(get: { weightText }, set: { weightText = $0; plates = nil }),
                     repsText: $repsText,
                     focus: $focus,
                     onLog: { logSet(into: section.exercise.id) },
@@ -159,7 +160,9 @@ struct EditWorkoutView: View {
             barHundredths: bar.hundredths,
             barLabel: bar.label,
             startingHundredths: WeightInput.hundredths(from: weightText) ?? 0,
-            onApply: { weight in
+            stored: plates,
+            onApply: { weight, selected in
+                plates = selected
                 weightText = WeightInput.text(for: weight)
             }
         )
@@ -207,6 +210,7 @@ struct EditWorkoutView: View {
             position: draft.exercises[index].sets.count,
             weight: parsed.weight,
             reps: parsed.reps,
+            plates: plates,
             completedAt: now,
             createdAt: now,
             updatedAt: now
@@ -272,6 +276,7 @@ struct EditWorkoutView: View {
     }
 
     private func clearDraft() {
+        plates = nil
         weightText = ""
         repsText = ""
     }
@@ -280,6 +285,10 @@ struct EditWorkoutView: View {
 struct SetCorrection: View {
     @Environment(\.dismiss) private var dismiss
     @FocusState private var field: SetField?
+    @Environment(AppContainer.self) private var container
+    @State private var plates: StoredPlateComposition?
+    @State private var showPlates = false
+    @State private var unit: WeightUnit
     @State private var weight: String
     @State private var reps: String
     let set: WorkoutSet
@@ -288,6 +297,8 @@ struct SetCorrection: View {
     init(set: WorkoutSet, apply: @escaping (WorkoutSet) -> Void) {
         self.set = set
         self.apply = apply
+        _unit = State(initialValue: set.weight.unit)
+        _plates = State(initialValue: set.plates)
         _weight = State(initialValue: WeightInput.text(for: set.weight))
         _reps = State(initialValue: String(set.reps))
     }
@@ -295,11 +306,28 @@ struct SetCorrection: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Weight (\(set.weight.unit.rawValue))") {
-                    WorkoutNumberField(text: $weight, active: field == .weight)
+                Section("Weight") {
+                    Picker("Unit", selection: Binding(get: { unit }, set: { value in
+                        if unit != value { plates = nil }
+                        unit = value
+                    })) {
+                        ForEach(WeightUnit.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                    WorkoutNumberField(text: Binding(get: { weight }, set: { weight = $0; plates = nil }), active: field == .weight)
                         .focused($field, equals: .weight)
                         .keyboardType(.decimalPad)
-                        .accessibilityLabel("Weight in \(set.weight.unit.rawValue)")
+                        .accessibilityLabel("Weight in \(unit.rawValue)")
+                }
+                Section {
+                    Button(plates?.breakdown ?? "Plate Calculator") { showPlates = true }
+                }
+                .sheet(isPresented: $showPlates) {
+                    let bar = container.calculatorBar(for: unit)
+                    PlateCalculatorView(unit: unit, barHundredths: bar.hundredths, barLabel: bar.label,
+                        startingHundredths: WeightInput.hundredths(from: weight) ?? 0, stored: plates) { value, setup in
+                            weight = WeightInput.text(for: value)
+                            plates = setup
+                        }
                 }
                 Section("Reps") {
                     WorkoutNumberField(text: $reps, active: field == .reps)
@@ -336,7 +364,8 @@ struct SetCorrection: View {
         guard let value = WeightInput.hundredths(from: weight),
               let count = Int(reps), (1...999).contains(count) else { return nil }
         var result = set
-        result.weight = Weight(hundredths: value, unit: set.weight.unit)
+        result.weight = Weight(hundredths: value, unit: unit)
+        result.plates = plates
         result.reps = count
         result.updatedAt = GrayedStore.nowMilliseconds()
         return result

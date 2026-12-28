@@ -200,6 +200,20 @@ public enum Migrations {
             try db.alter(table: "workout") { $0.add(column: "details", .text) }
         }
 
+        migrator.registerMigration("v6_health") { db in
+            try db.execute(sql: "CREATE TABLE healthLedger (owner TEXT PRIMARY KEY NOT NULL, payload BLOB NOT NULL)")
+        }
+        migrator.registerMigration("v7_workout_recovery") { db in
+            try db.execute(sql: """
+                CREATE TABLE workoutRecovery (
+                    workoutId TEXT PRIMARY KEY NOT NULL REFERENCES workout(id) ON DELETE CASCADE,
+                    endedAt INTEGER NOT NULL, pendingSets BLOB NOT NULL
+                )
+                """)
+        }
+        migrator.registerMigration("v8_set_plates") { db in
+            try db.alter(table: "workout_set") { $0.add(column: "plates", .text) }
+        }
         return migrator
     }
 }

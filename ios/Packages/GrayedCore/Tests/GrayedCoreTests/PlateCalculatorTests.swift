@@ -241,3 +241,53 @@ extension PlateCalculatorSolverTests {
         #expect(state.draft == "112.75")
     }
 }
+
+extension PlateCalculatorSolverTests {
+    @Test func exactCompositionAndGuidance() throws {
+        let setup = StoredPlateComposition(counts: [3500: 1, 1000: 1], barHundredths: 4500,
+                                           countBar: true, unit: .lb)
+        let load = Weight(hundredths: 13500, unit: .lb)
+        var state = PlateComposition.createSession(targetHundredths: load.hundredths, unit: .lb,
+                                                    barWeightHundredths: 3500, stored: setup)
+        #expect(state.mode == .toWeight)
+        #expect(PlateComposition.snapshot(state) == setup)
+        state = PlateComposition.reduce(state, action: .changeCount(plateHundredths: 1000, delta: 1))
+        #expect(PlateComposition.snapshot(state).changes(from: setup) == "Add 10 lb per side")
+        #expect(PlateComposition.sessionTotalHundredths(state) == 15500)
+        var draft = SetDraft(SetTarget(reps: 8))
+        draft.suggest(load, plates: setup)
+        #expect(draft.plates == setup && draft.reps == "8")
+        draft.unit = .kg
+        #expect(draft.plates == nil)
+        draft.suggest(load, plates: setup)
+        #expect(draft.unit == .kg && draft.plates == nil)
+        draft.unit = .lb
+        draft.suggest(load, plates: setup)
+        draft.weight = "12."
+        #expect(draft.plates == nil)
+        draft.suggest(load, plates: setup)
+        #expect(draft.weight == "12." && draft.plates == nil)
+    }
+
+    @Test func machineAndStackUseOneStartingResistance() {
+        for loading in [PlateLoading.machine, .stack] {
+            var state = PlateComposition.createSession(targetHundredths: 0, unit: .kg, barWeightHundredths: 375)
+            state.loading = loading
+            state = PlateComposition.reduce(state, action: .setTargetDraft("53.75"))
+            #expect(state.counts == [2500: loading == .stack ? 2 : 1])
+            #expect(PlateComposition.sessionTotalHundredths(state) == 5375)
+            let stored = PlateComposition.snapshot(state)
+            #expect(stored.matches(Weight(hundredths: 5375, unit: .kg)))
+            #expect(!stored.matches(Weight(hundredths: 5375, unit: .lb)))
+            let restored = PlateComposition.createSession(targetHundredths: 5375, unit: .kg,
+                                                           barWeightHundredths: 2000, stored: stored)
+            #expect(PlateComposition.snapshot(restored) == stored)
+            let next = PlateComposition.createSession(targetHundredths: 6375, unit: .kg,
+                                                       barWeightHundredths: 2000, previous: stored)
+            #expect(next.loading == loading && next.barHundredths == 375)
+            #expect(PlateComposition.sessionTotalHundredths(next) == 6375)
+            #expect(PlateComposition.snapshot(next).changes(from: stored) ==
+                    (loading == .stack ? "Add 10 kg" : "Add 5 kg per side"))
+        }
+    }
+}

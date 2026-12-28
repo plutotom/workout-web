@@ -74,9 +74,9 @@ public struct PlateCount: Codable, Sendable, Equatable, Hashable {
 public struct WeightToPlates: Codable, Sendable, Equatable, Hashable {
     /// False when the target is below the bar weight.
     public var feasible: Bool
-    /// Plates to load on each side, largest first.
+    /// Plates per side (or once for a single stack), largest first.
     public var perSide: [PlateCount]
-    /// Actual total achieved in hundredths: bar + 2 * per-side sum.
+    /// Starting resistance plus plates on one stack or both sides.
     public var loadedTotalHundredths: Int64
     /// How far short of the target in hundredths (>= 0).
     public var remainderHundredths: Int64
@@ -92,7 +92,8 @@ public enum PlateCalculator {
     /// Uses fixed-point hundredths to avoid floating-point drift.
     public static func solveWeightToPlates(
         targetHundredths: Int64,
-        config: PlateConfig = StandardPlates.lb
+        config: PlateConfig = StandardPlates.lb,
+        loading: PlateLoading = .barbell
     ) -> WeightToPlates {
         if targetHundredths < config.barHundredths {
             return WeightToPlates(
@@ -104,19 +105,18 @@ public enum PlateCalculator {
             )
         }
 
-        // Work in doubled-hundredths so dividing (target - bar) by 2 stays exact in integers.
-        var remainingTwoSides = targetHundredths - config.barHundredths
+        var remaining = targetHundredths - config.barHundredths
         var perSide: [PlateCount] = []
         for plate in config.platesHundredths where plate > 0 {
-            let pairWeight = plate * 2
-            let count = Int(remainingTwoSides / pairWeight)
+            let increment = plate * loading.multiplier
+            let count = Int(remaining / increment)
             if count > 0 {
                 perSide.append(PlateCount(plateHundredths: plate, count: count))
-                remainingTwoSides -= Int64(count) * pairWeight
+                remaining -= Int64(count) * increment
             }
         }
 
-        let loadedTotal = platesToWeightHundredths(perSide: perSide, config: config)
+        let loadedTotal = targetHundredths - remaining
         let remainder = targetHundredths - loadedTotal
         return WeightToPlates(
             feasible: true,
@@ -147,13 +147,14 @@ public enum PlateCalculator {
         )
     }
 
-    /// Total bar weight in hundredths for a per-side plate selection: bar + 2 * per-side sum.
+    /// Starting resistance is always counted once.
     public static func platesToWeightHundredths(
         perSide: [PlateCount],
-        config: PlateConfig = StandardPlates.lb
+        config: PlateConfig = StandardPlates.lb,
+        loading: PlateLoading = .barbell
     ) -> Int64 {
         let perSideSum = perSide.reduce(Int64(0)) { $0 + $1.plateHundredths * Int64($1.count) }
-        return config.barHundredths + 2 * perSideSum
+        return config.barHundredths + loading.multiplier * perSideSum
     }
 
     public static func platesToWeight(
@@ -185,13 +186,22 @@ public enum PlateCalculatorMode: String, Codable, Sendable, Equatable {
     case toWeight
 }
 
-public struct StoredPlateComposition: Codable, Sendable, Equatable {
+public enum PlateLoading: String, Codable, Sendable, CaseIterable {
+    case barbell, machine, stack
+
+    var multiplier: Int64 { self == .stack ? 1 : 2 }
+}
+
+public struct StoredPlateComposition: Codable, Sendable, Hashable {
+    public var loading: PlateLoading
     public var counts: PlateCounts
     public var barHundredths: Int64
     public var countBar: Bool
     public var unit: WeightUnit
 
-    public init(counts: PlateCounts, barHundredths: Int64, countBar: Bool, unit: WeightUnit) {
+    public init(counts: PlateCounts, barHundredths: Int64, countBar: Bool, unit: WeightUnit,
+                loading: PlateLoading = .barbell) {
+        self.loading = loading
         self.counts = counts
         self.barHundredths = barHundredths
         self.countBar = countBar
@@ -200,6 +210,7 @@ public struct StoredPlateComposition: Codable, Sendable, Equatable {
 }
 
 public struct PlateSessionState: Sendable, Equatable {
+    public var loading: PlateLoading = .barbell
     public var mode: PlateCalculatorMode
     public var draft: String
     public var countBar: Bool
@@ -301,7 +312,7 @@ public enum PlateComposition {
                 barHundredths: state.barHundredths,
                 countBar: state.countBar,
                 platesHundredths: plates
-            )
+            ), loading: state.loading
         )
     }
 
@@ -314,7 +325,7 @@ public enum PlateComposition {
             counts: state.counts,
             barHundredths: state.barHundredths,
             countBar: state.countBar,
-            unit: state.unit
+            unit: state.unit, loading: state.loading
         )
     }
 
@@ -323,12 +334,15 @@ public enum PlateComposition {
         targetHundredths: Int64,
         platesHundredths: [Int64]
     ) -> Bool {
+        guard (0...WeightInput.maximumHundredths).contains(stored.barHundredths),
+              stored.counts.allSatisfy({ platesHundredths.contains($0.key) && (1...100000).contains($0.value) })
+        else { return false }
         let total = PlateCalculator.platesToWeightHundredths(
             perSide: perSide(from: stored.counts, platesHundredths: platesHundredths),
             config: PlateConfig(
                 barHundredths: stored.countBar ? stored.barHundredths : 0,
                 platesHundredths: platesHundredths
-            )
+            ), loading: stored.loading
         )
         return total == targetHundredths
     }
@@ -368,7 +382,8 @@ public enum PlateComposition {
         unit: WeightUnit,
         barWeightHundredths: Int64,
         countBar: Bool = true,
-        stored: StoredPlateComposition? = nil
+        stored: StoredPlateComposition? = nil,
+        previous: StoredPlateComposition? = nil
     ) -> PlateSessionState {
         let plates = StandardPlates.config(for: unit).platesHundredths
         let targetDraft = draftForTotal(targetHundredths, unit: unit)
@@ -380,8 +395,8 @@ public enum PlateComposition {
                platesHundredths: plates
            )
         {
-            return PlateSessionState(
-                mode: .toPlates,
+            var restored = PlateSessionState(
+                mode: .toWeight,
                 draft: targetDraft,
                 countBar: stored.countBar,
                 barHundredths: stored.barHundredths,
@@ -389,24 +404,24 @@ public enum PlateComposition {
                 counts: stored.counts,
                 unit: unit
             )
+            restored.loading = stored.loading
+            return restored
         }
 
-        return PlateSessionState(
+        // A changed target keeps the equipment, but gets a fresh plate calculation.
+        let prior = previous?.unit == unit ? previous : nil
+        let base = prior?.barHundredths ?? barWeightHundredths
+        var state = PlateSessionState(
             mode: .toPlates,
             draft: targetDraft,
-            countBar: countBar,
-            barHundredths: barWeightHundredths,
-            barDraft: Weight(hundredths: barWeightHundredths, unit: unit).formattedValue,
-            counts: seedPlateCounts(
-                targetHundredths: targetHundredths,
-                unit: unit,
-                barHundredths: barWeightHundredths,
-                countBar: countBar,
-                platesHundredths: plates,
-                stored: nil
-            ),
+            countBar: prior?.countBar ?? countBar,
+            barHundredths: base,
+            barDraft: Weight(hundredths: base, unit: unit).formattedValue,
+            counts: [:],
             unit: unit
         )
+        state.loading = prior?.loading ?? .barbell
+        return reduce(state, action: .setTargetDraft(targetDraft))
     }
 
     /// Keep the user's input fixed and recalculate the other side of the calculator.
@@ -433,16 +448,17 @@ public enum PlateComposition {
             let draft = sanitizeDecimal(value)
             next.draft = draft
             let trimmed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty, let numeric = Double(trimmed), numeric.isFinite else {
+            guard let target = WeightInput.hundredths(from: trimmed, locale: Locale(identifier: "en_US_POSIX")) else {
+                next.counts = [:]
                 return next
             }
             let solved = PlateCalculator.solveWeightToPlates(
-                target: numeric,
+                targetHundredths: target,
                 config: sessionConfig(
                     barHundredths: state.barHundredths,
                     countBar: state.countBar,
                     platesHundredths: plates
-                )
+                ), loading: state.loading
             )
             next.counts = solved.feasible ? plateCounts(from: solved.perSide) : [:]
             return next
@@ -486,5 +502,42 @@ public enum PlateComposition {
 
     private static func draftForTotal(_ totalHundredths: Int64, unit: WeightUnit) -> String {
         totalHundredths > 0 ? Weight(hundredths: totalHundredths, unit: unit).formattedValue : ""
+    }
+}
+
+extension StoredPlateComposition {
+    public func matches(_ weight: Weight) -> Bool {
+        unit == weight.unit && PlateComposition.storedCompositionMatchesTarget(
+            self, targetHundredths: weight.hundredths,
+            platesHundredths: StandardPlates.config(for: unit).platesHundredths)
+    }
+
+    private func describe(_ plate: Int64, count: Int) -> String {
+        let value = Weight(hundredths: plate, unit: unit).formattedValue
+        return count == 1 ? value : "\(count)×\(value)"
+    }
+
+    public var breakdown: String {
+        let base = Weight(hundredths: countBar ? barHundredths : 0, unit: unit).formattedValue
+        let label = loading == .barbell ? "bar" : loading == .machine ? "start" : "stack start"
+        let plates = counts.keys.sorted(by: >).map { describe($0, count: counts[$0] ?? 0) }
+        let prefix = "\(base) \(unit.rawValue) \(label)"
+        guard !plates.isEmpty else { return prefix }
+        return prefix + " + " + plates.joined(separator: " + ") + (loading == .stack ? "" : " per side")
+    }
+
+    public func changes(from prior: Self) -> String? {
+        guard loading == prior.loading, unit == prior.unit, countBar == prior.countBar,
+              barHundredths == prior.barHundredths else { return nil }
+        var add = [String](), remove = [String]()
+        for plate in Set(counts.keys).union(prior.counts.keys).sorted(by: >) {
+            let delta = counts[plate, default: 0] - prior.counts[plate, default: 0]
+            if delta > 0 { add.append(describe(plate, count: delta)) }
+            if delta < 0 { remove.append(describe(plate, count: -delta)) }
+        }
+        var steps = [String]()
+        if !remove.isEmpty { steps.append("Remove " + remove.joined(separator: " + ") + " " + unit.rawValue) }
+        if !add.isEmpty { steps.append("Add " + add.joined(separator: " + ") + " " + unit.rawValue) }
+        return steps.isEmpty ? nil : steps.joined(separator: " · ") + (loading == .stack ? "" : " per side")
     }
 }

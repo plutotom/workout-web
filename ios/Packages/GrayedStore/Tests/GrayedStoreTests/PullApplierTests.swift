@@ -175,7 +175,7 @@ struct PullApplierTests {
     }
 }
 
-private actor InMemorySyncServer: SyncTransport {
+actor InMemorySyncServer: SyncTransport {
     private var appliedOps: [String: SyncPushResult] = [:]
     private var docs: [String: SyncPullItem] = [:]
     private var seq: Int64 = 0
@@ -376,5 +376,41 @@ struct AccountImportTests {
         let requests = await server.pushedRequests
         #expect(requests.map { $0.ops.count } == [100, 100, 5])
         #expect(try store.fetchAllOutbox().isEmpty)
+    }
+}
+
+extension PullApplierTests {
+    @Test func resumeAndRefinishSyncAsOneWorkout() async throws {
+        let owner = SampleData.ownerId
+        let store = GrayedStore(database: try DatabaseManager.inMemory())
+        let server = InMemorySyncServer()
+        let sync = SyncEngine(store: store, transport: server)
+        var saved = SampleData.completedWorkout
+        saved.workout.details = WorkoutDetails(title: "Push", notes: "Keep this", countsTowardGoals: true,
+                                              distanceMeters: nil, energyKcal: nil)
+        saved.workout.details?.externalId = "sample-health-id"
+        let id = saved.workout.id
+        let time = try #require(saved.workout.endedAt)
+        try store.saveWorkoutAggregate(saved, accountId: owner, createdAt: time)
+        _ = try await sync.flushOutbox(accountId: owner)
+        let active = try store.resumeWorkout(workoutId: id, ownerId: owner, accountId: owner, now: time)
+        #expect(active.workout.updatedAt > saved.workout.updatedAt)
+        #expect(active.workout.endedAt == nil)
+        #expect(active.workout.startedAt == saved.workout.startedAt)
+        #expect(active.workout.details == saved.workout.details)
+        #expect(active.exercises == saved.exercises)
+        #expect(try store.completedWorkouts(ownerId: owner).isEmpty)
+        _ = try await sync.flushOutbox(accountId: owner)
+        let fresh = GrayedStore(database: try DatabaseManager.inMemory())
+        let receiver = SyncEngine(store: fresh, transport: server)
+        _ = try await receiver.pull(accountId: owner)
+        #expect(try fresh.fetchActiveWorkout(ownerId: owner) == active)
+        let done = try store.finishWorkout(workoutId: id, ownerId: owner, accountId: owner, now: time + 500)
+        _ = try await sync.flushOutbox(accountId: owner)
+        _ = try await receiver.pull(accountId: owner)
+        #expect(await server.storedDocCount == 1)
+        #expect(try fresh.fetchWorkouts(ownerId: owner) == [done])
+        #expect(done.exercises == saved.exercises)
+        #expect(done.workout.details == saved.workout.details)
     }
 }

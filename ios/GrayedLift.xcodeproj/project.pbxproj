@@ -8,6 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		00DE13B6D63E45BF1397FB90 /* GrayedStore in Frameworks */ = {isa = PBXBuildFile; productRef = B12ADB83F218CD57A839B019 /* GrayedStore */; };
+		D0191D2376A5B9AD34A3FAE1 /* HealthImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 807A1FEB3C01DC46D6E757BA /* HealthImport.swift */; };
+		DD7AE65F91BF7B5C6D7D6549 /* HealthSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF9B08B333BC98991133E52 /* HealthSamples.swift */; };
+		DE2D8C5D1C6F7F7058B8E4A9 /* HealthViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 661E23372437285853DA7CF2 /* HealthViews.swift */; };
 		044B59B21067EFCA08A7B563 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACA12AB3DEDB980260EA9B26 /* SettingsView.swift */; };
 		05243EF2BCDFF7CAA74A4B95 /* GrayedCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8C8821AD69F27622A1F1F368 /* GrayedCore */; };
 		0D82E4409222E75C4BA8D986 /* PlacesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A8DE103C55465F64E87FF4A /* PlacesView.swift */; };
@@ -44,6 +47,9 @@
 		9D5C7E29958BFF825AC2A229 /* WorkoutsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutsView.swift; sourceTree = "<group>"; };
 		A56BE6F87D628DFB2FE163E4 /* GrayedLift.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GrayedLift.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AB053A5CB41B6B1463AB5BB0 /* PlateCalculatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlateCalculatorView.swift; sourceTree = "<group>"; };
+		661E23372437285853DA7CF2 /* HealthViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthViews.swift; sourceTree = "<group>"; };
+		6BF9B08B333BC98991133E52 /* HealthSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthSamples.swift; sourceTree = "<group>"; };
+		807A1FEB3C01DC46D6E757BA /* HealthImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthImport.swift; sourceTree = "<group>"; };
 		ACA12AB3DEDB980260EA9B26 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		BD48412320C5055B88CF47FE /* GrayedCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GrayedCore; path = Packages/GrayedCore; sourceTree = SOURCE_ROOT; };
 		C72179999C2D866A0F1B7503 /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainer.swift; sourceTree = "<group>"; };
@@ -101,6 +107,9 @@
 				14BC34CA5AF2E15B377060DF /* GrayedLiftApp.swift */,
 				1A8DE103C55465F64E87FF4A /* PlacesView.swift */,
 				AB053A5CB41B6B1463AB5BB0 /* PlateCalculatorView.swift */,
+				807A1FEB3C01DC46D6E757BA /* HealthImport.swift */,
+				6BF9B08B333BC98991133E52 /* HealthSamples.swift */,
+				661E23372437285853DA7CF2 /* HealthViews.swift */,
 				ACA12AB3DEDB980260EA9B26 /* SettingsView.swift */,
 				713BBB6751EECAB3007AAC70 /* TemplateEditor.swift */,
 				D8552B694F809F0E364DF532 /* WorkoutDetailView.swift */,
@@ -269,6 +278,9 @@
 				4EE97F57DC89DF23722A9939 /* GrayedLiftApp.swift in Sources */,
 				0D82E4409222E75C4BA8D986 /* PlacesView.swift in Sources */,
 				7CFC94310EA42A22F41E43EC /* PlateCalculatorView.swift in Sources */,
+				D0191D2376A5B9AD34A3FAE1 /* HealthImport.swift in Sources */,
+				DD7AE65F91BF7B5C6D7D6549 /* HealthSamples.swift in Sources */,
+				DE2D8C5D1C6F7F7058B8E4A9 /* HealthViews.swift in Sources */,
 				044B59B21067EFCA08A7B563 /* SettingsView.swift in Sources */,
 				6D1F2B241871B8F90269E94C /* TemplateEditor.swift in Sources */,
 				E9FE924AFF4C732155AE5487 /* WorkoutDetailView.swift in Sources */,

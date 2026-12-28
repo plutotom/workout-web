@@ -20,7 +20,7 @@ struct MigrationSnapshotTests {
             .filter { $0.pathExtension == "sqlite" }
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
-        #expect(Set(snapshots.map(\.lastPathComponent)).isSuperset(of: ["v1.sqlite", "v2.sqlite", "v3.sqlite", "v4.sqlite", "v5.sqlite"]))
+        #expect(Set(snapshots.map(\.lastPathComponent)).isSuperset(of: ["v1.sqlite", "v2.sqlite", "v3.sqlite", "v4.sqlite", "v5.sqlite", "v6.sqlite", "v7.sqlite", "v8.sqlite"]))
 
         for snapshotURL in snapshots {
             let tempURL = FileManager.default.temporaryDirectory
@@ -47,6 +47,9 @@ struct MigrationSnapshotTests {
                 #expect(applied.contains("v3_machine_exercise_and_set_targets"))
                 #expect(applied.contains("v4_template_machines"))
                 #expect(applied.contains("v5_workout_details"))
+                #expect(applied.contains("v6_health"))
+                #expect(applied.contains("v7_workout_recovery"))
+                #expect(applied.contains("v8_set_plates"))
             }
 
             // Assert representative v1 data survived the upgrade intact.
@@ -59,7 +62,7 @@ struct MigrationSnapshotTests {
             let place = try store.fetchPlace(id: SampleData.homeGym.id)
             #expect(place == SampleData.homeGym)
 
-            let hasDetails = snapshotURL.lastPathComponent == "v5.sqlite"
+            let hasDetails = ["v5.sqlite", "v6.sqlite", "v7.sqlite", "v8.sqlite"].contains(snapshotURL.lastPathComponent)
             let hasMachines = hasDetails || snapshotURL.lastPathComponent == "v4.sqlite"
             let hasTargets = hasMachines || snapshotURL.lastPathComponent == "v3.sqlite"
             var machine = SampleData.cornerRack

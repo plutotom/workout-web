@@ -256,6 +256,15 @@ async function copyPage(
             ...stamp(w._id, w.startedAt, end),
             status: "completed",
             details: {
+              ...(w.sessionKind ? { sessionKind: w.sessionKind } : {}),
+              ...(w.externalProvider
+                ? { externalProvider: w.externalProvider }
+                : {}),
+              ...(w.externalId ? { externalId: w.externalId } : {}),
+              ...(w.activityType ? { activityType: w.activityType } : {}),
+              ...(w.sourceName ? { sourceName: w.sourceName } : {}),
+              ...(w.sourceBundleId ? { sourceBundleId: w.sourceBundleId } : {}),
+
               ...(w.templateName || w.activityType || w.inputMode === "note"
                 ? {
                     title: w.templateName || w.activityType || "Workout notes",

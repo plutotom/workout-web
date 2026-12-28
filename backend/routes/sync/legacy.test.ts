@@ -238,6 +238,10 @@ it("keeps custom exercises, stations, notes and activity-only events in the iOS 
       durationSeconds: 75,
       activityType: "Running",
       countsTowardGoals: false,
+      externalProvider: "apple_health",
+      externalId: "legacy-uuid",
+      sourceName: "Watch",
+      sourceBundleId: "com.apple.health",
       distanceMeters: 300,
     });
   });
@@ -269,6 +273,10 @@ it("keeps custom exercises, stations, notes and activity-only events in the iOS 
     endedAt: 75150,
     details: {
       title: "Running",
+      externalProvider: "apple_health",
+      externalId: "legacy-uuid",
+      sourceName: "Watch",
+      sourceBundleId: "com.apple.health",
       distanceMeters: 300,
       countsTowardGoals: false,
     },

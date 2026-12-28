@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grayed Lift · Review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;color:var(--foreground,#252528)}
+main{max-width:438px;margin:auto}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}button:active{transform:scale(.985)}button:focus-visible{outline:3px solid #528fe2;outline-offset:2px}
+nav,header,.row,.line,.tag,.icon,.cta,.bar{display:flex;align-items:center}nav,header,.line{justify-content:space-between;gap:6px}nav{padding:8px 0 12px;font-size:13px}nav button{padding:8px 9px;border-radius:15px}nav [aria-pressed=true]{background:var(--secondary,#e9e8e7);font-weight:650;box-shadow:inset 0 0 0 1px var(--border,#ccc)}
+section{background:#f6f5f1;color:#222226;border-radius:var(--radius,24px);padding:16px;min-height:640px}header{font-size:13px;font-weight:600}header button,.link{color:#245b91;min-height:35px;font-weight:600}h1{font:700 30px/1.06 Georgia,serif;letter-spacing:-1px;margin:14px 0 6px}p{margin:0 0 14px;color:#62615f;font-size:14px}article,.options,.result{border-radius:19px;background:white;overflow:hidden}article,.result{padding:14px}.tag,small{font-size:12px;font-weight:600}.tag{gap:5px;color:#49615a;margin-bottom:5px}.blue{color:#345e95}.row{gap:10px}.row>div:last-child{flex:1;min-width:0}.icon{width:36px;height:36px;border-radius:12px;background:#eeefea;justify-content:center;flex:none}.watch{background:#eaf1fb;color:#345e95}svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}b{font-weight:630;display:block}em{font-style:normal;display:block;font-size:13px;color:#636363;margin-top:2px}.bar{margin:9px 0 0 46px;height:5px;background:#f1f1ef;border-radius:6px;overflow:hidden}.bar i{height:100%;background:#54796c;border-radius:6px}.bar i.new{background:#638dc7}hr{border:0;border-top:1px solid #eeeae6;margin:13px 0}h2{font-size:16px;margin:18px 2px 9px}.options button{width:100%;min-height:44px;text-align:left;display:flex;align-items:center;gap:10px;padding:12px;font-size:14px}.options button+button{border-top:1px solid #eee}.options button:before{content:'';width:18px;height:18px;flex:none;border:1.5px solid #b7b6b2;border-radius:50%}.options [aria-checked=true]{background:#e6eee9}.options [aria-checked=true]:before{background:#305d4c;box-shadow:inset 0 0 0 4px #e6eee9;border-color:#305d4c}.result{margin-top:14px}.result .line{margin-bottom:10px;color:#49615a}.cta{background:#252527;color:white;border-radius:28px;font-weight:600;min-height:50px;width:100%;justify-content:center;margin-top:14px}.note{text-align:center;font-size:12px;color:#676664;margin:10px 3px 2px}.link{display:block;margin:8px auto}.success{color:#285b45;background:#e2eee6;border-radius:15px;padding:12px;margin:16px 0}.list{width:100%;text-align:left;padding:14px 0;display:flex;gap:10px;align-items:center}.list+.list{border-top:1px solid #eee}.list span:last-child{margin-left:auto;color:#666;font-size:22px}
+@media(prefers-reduced-motion:no-preference){.result .row{animation:appear .24s ease-out}@keyframes appear{from{opacity:.95;transform:translateY(-5px)}}}
+.notice{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#252527;color:white;border-radius:16px;padding:8px 15px;margin:12px 0;font-weight:550;font-size:14px}.notice button{color:#b3e7d1;min-height:40px;font-weight:650}section{min-height:0}.list small{color:#386451}
+</style></head><body><main><nav aria-label="Sample scenarios"><small>Demo</small><button onclick="go(0)">Lift</button><button onclick="go(1)">Two runs</button><button onclick="go(2)">Auto-match</button></nav><section id="screen"></section></main>
+<script>
+const screenEl=document.querySelector('section'),choices=[0,1,0],saved=[null,null,0];
+let n=0,mode='edit',previous=null;
+const icons={lift:'M3 9v6m3-9v12m12-12v12m3-9v6M6 12h12',watch:'M8 5l1-3h6l1 3M8 19l1 3h6l1-3M8 5h8q3 0 3 3v8q0 3-3 3H8q-3 0-3-3V8q0-3 3-3M12 9v3l2 1',run:'M15 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0M5 11l3-4 5 1 3 4h4M13 8l-3 6 5 2-1 5M10 14l-3 5H3'};
+function icon(k){return '<span class="icon '+k+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg></span>'}
+const row=(k,t,d)=>'<div class="row">'+icon(k)+'<div><b>'+t+'</b><em>'+d+'</em></div></div>';
+let origin='list',timer;
+function clearNotice(){clearTimeout(timer);previous=null;document.querySelector('.notice')?.remove()}
+function go(i,from=mode==='history'||(mode==='edit'&&origin==='history')?'history':'list'){
+ clearNotice();origin=from;n=i;choices[n]=saved[n]??(n===1?1:0);mode='edit';draw()
+}
+function back(to=origin){clearNotice();mode=to;draw()}
+function choose(i){choices[n]=i;preview()}
+function apply(){
+ previous={value:saved[n]};saved[n]=choices[n];mode=origin;draw();
+ const message=[n===1?'Outdoor Run kept':'Watch data linked to lift','Both workouts saved',n===1?'Morning Run kept':'Only your lift kept'][saved[n]];
+ screenEl.querySelector('h1').insertAdjacentHTML('afterend','<div class="notice" role="status"><span>✓ '+message+'</span><button onclick="undo()">Undo</button></div>');
+ timer=setTimeout(clearNotice,7000)
+}
+function undo(){saved[n]=previous.value;back()}
+function reset(){saved.splice(0,3,null,null,0);choices.fill(0);choices[1]=1;back('list')}
+function outcome(i,index=n){
+const run=index===1,first=run?row('run','Morning Run','7:58 AM · 30 min · 3.1 mi'):row('lift','Wednesday Legs Spencer','1:01 PM · 7 exercises');
+const incoming=run?row('watch','Outdoor Run','8:06 AM · 27 min · 2.8 mi'):row('watch','Traditional Strength','12:59 PM · 80 min · 432 kcal');
+return '<div class="line"><small>'+(mode==='edit'?'History preview':'In History')+'</small><small>'+(i===1?'2 workouts':'1 workout')+'</small></div>'+(i===0?(run?incoming:row('lift','Wednesday Legs Spencer','1:01 PM · 7 exercises<br>Apple Watch · 432 kcal')):first)+(i===1?'<hr>'+incoming:'')+(i===2?'<em>Incoming Watch recording hidden in Grayed Lift.</em>':run&&i===0?'<em>Morning Run hidden in Grayed Lift.</em>':'')}
+function preview(){let i=choices[n];document.querySelectorAll('[role=radio]').forEach((b,j)=>b.setAttribute('aria-checked',i===j));document.querySelector('#preview').innerHTML=outcome(i);document.querySelector('#save').textContent=[n===1?'Keep Outdoor Run only':'Combine into one workout','Save both workouts',n===1?'Keep Morning Run only':'Keep my lift only'][i]}
+function draw(){
+document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',mode==='edit'&&n===j));
+const run=n===1,count=saved.filter(x=>x===null).length;
+const resetButton='<button onclick="reset()">Reset demo</button>';
+const head='<header><button onclick="back()">‹ '+(origin==='list'?'All reviews':'History')+'</button><span>'+(run?'Dec 12':'Dec 23')+'</span>'+resetButton+'</header>';
+const titles=['Wednesday Legs Spencer','Morning Run','Leg day · Auto-match'];
+const summary=i=>saved[i]===null?'Compare recordings':[(i===1?'Outdoor Run only':i===2?'Automatically linked':'Watch stats linked'),'Both saved',i===1?'Morning Run only':'Lift only'][saved[i]];
+if(mode==='history'){
+ screenEl.innerHTML='<header>Demo · Grayed Lift'+resetButton+'</header><h1>History</h1><button class="list" onclick="back(&quot;list&quot;)"><b>Workout reviews ('+count+')</b><span>›</span></button><article>'+[0,1].map(i=>'<button class="list" onclick="go('+i+',&quot;history&quot;)"><div style="flex:1"><small>'+(i?'Dec 12':'Dec 23')+' · '+(saved[i]===null?'Review':'Edit decision')+'</small>'+(saved[i]===null?(i?row('run','Morning Run','7:58 AM · 3.1 mi'):row('lift',titles[i],'1:01 PM · 7 exercises')):outcome(saved[i],i))+'</div><span>›</span></button>').join('')+'</article>';return
+}
+if(mode==='list'){
+ const group=status=>[0,1,2].filter(i=>(saved[i]!==null)===status).map(i=>'<button class="list" onclick="go('+i+')">'+icon(i===1?'run':'lift')+'<div><b>'+titles[i]+'</b><em>'+summary(i)+'</em></div><span>›</span></button>').join('');
+ screenEl.innerHTML='<header><button onclick="back(&quot;history&quot;)">‹ History</button>'+resetButton+'</header><h1>Workout reviews</h1>'+(count?'<h2>Needs review ('+count+')</h2><article>'+group(false)+'</article>':'<p>All caught up. No workouts need review.</p>')+'<h2>Resolved</h2><article>'+group(true)+'</article><p class="note">Tap a resolved workout to change your decision.<br>The two leg-day demos show alternate outcomes.</p>';return
+}
+let labels=run?['Keep Outdoor Run only','Save both runs','Keep Morning Run only']:['Combine into one workout','Save as two workouts','Keep my lift only'];
+screenEl.innerHTML=head+(n===2&&saved[n]===0?'<div class="success">✓ Automatically matched · Watch stats linked</div>':'')+'<h1>'+(run?'One run or two?':'Same workout?')+'</h1><p>'+(run?'These runs overlap for 22 minutes.':'Your entire lift fits inside the Watch recording.')+'</p><article><div class="tag">Already in History</div>'+(run?row('run','Morning Run','7:58–8:28 AM · 3.1 mi'):row('lift','Wednesday Legs Spencer','1:01–2:13 PM · 7 exercises'))+'<div class="bar"><i style="width:'+(run?'86%;':'90%;margin-left:2.5%;')+'"></i></div><hr><div class="tag blue">Incoming from Apple Watch</div>'+(run?row('watch','Outdoor Run','8:06–8:33 AM · 2.8 mi'):row('watch','Traditional Strength','12:59–2:19 PM · 432 kcal'))+'<div class="bar"><i class="new" style="width:'+(run?'77%;margin-left:23%':'100%')+'"></i></div></article><h2>What should appear in History?</h2><div class="options" role="radiogroup" aria-label="History options">'+labels.map((t,j)=>'<button role="radio" onclick="choose('+j+')"><div><b>'+t+'</b>'+(!run&&!j?'<em>Keep your sets and add Watch stats.</em>':'')+'</div></button>').join('')+'</div><div id="preview" class="result" aria-live="polite"></div><button class="cta" id="save" onclick="apply()"></button><div class="note">You can undo this. Apple Health stays unchanged.</div>';preview()}
+reset()
+</script></body></html>

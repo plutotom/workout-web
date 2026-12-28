@@ -85,8 +85,20 @@ extension TemplateAggregate {
 /// Keep text (including incomplete decimals) intact until the user logs it.
 public struct SetDraft: Equatable, Sendable {
     public var reps: String
-    public var weight: String
-    public var unit: WeightUnit?
+    public var weight: String { didSet { if weight != oldValue { plates = nil } } }
+    public var unit: WeightUnit? { didSet { if unit != oldValue { plates = nil } } }
+    public var plates: StoredPlateComposition?
+
+    public mutating func suggest(_ value: Weight, plates setup: StoredPlateComposition?) {
+        if weight.isEmpty {
+            weight = WeightInput.text(for: value)
+            unit = value.unit
+        }
+        if unit == value.unit, WeightInput.hundredths(from: weight) == value.hundredths,
+           setup?.matches(value) == true {
+            plates = setup
+        }
+    }
 
     public init(_ target: SetTarget = SetTarget()) {
         reps = target.reps.map(String.init) ?? ""
@@ -97,6 +109,11 @@ public struct SetDraft: Equatable, Sendable {
     public init(pending: WorkoutSet?) {
         guard let pending, !pending.isCompleted else {
             self.init()
+            return
+        }
+        if let plates = pending.plates, plates.matches(pending.weight) {
+            self.init(SetTarget(reps: pending.reps > 0 ? pending.reps : nil, weight: pending.weight))
+            self.plates = plates
             return
         }
         // Legacy pending sets used zero for an absent preset.

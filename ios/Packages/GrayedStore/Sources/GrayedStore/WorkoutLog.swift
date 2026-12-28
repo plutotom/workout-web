@@ -8,6 +8,8 @@ public enum WorkoutCommandError: Error, Equatable, LocalizedError {
     case deleted
     case notActive
     case notCompleted
+    case resumeUnavailable
+    case alreadyActive
     case noLoggedSets
     case invalidSet
 
@@ -18,9 +20,28 @@ public enum WorkoutCommandError: Error, Equatable, LocalizedError {
         case .deleted: "That workout was discarded."
         case .notActive: "That workout is already finished."
         case .notCompleted: "Finish the workout before editing it."
+        case .resumeUnavailable: "You can resume a workout for one hour after finishing it."
+        case .alreadyActive: "Finish or discard the workout in progress first."
         case .noLoggedSets: "Log at least one set first."
         case .invalidSet: "Enter a weight and at least one rep."
         }
+    }
+}
+
+extension WorkoutAggregate {
+    static let recoveryWindow: Int64 = 60 * 60 * 1_000
+
+    public var resumeDeadline: Date {
+        Date(timeIntervalSince1970: (Double(workout.endedAt ?? 0) + Double(Self.recoveryWindow)) / 1000)
+    }
+
+    public func canResume(at now: Int64) -> Bool {
+        guard workout.status == .completed, workout.deletedAt == nil,
+              workout.details?.sessionKind != "health_summary", !exercises.isEmpty,
+              let end = workout.endedAt, end >= workout.startedAt, now >= end
+        else { return false }
+        let (elapsed, overflow) = now.subtractingReportingOverflow(end)
+        return !overflow && elapsed < Self.recoveryWindow
     }
 }
 
@@ -182,8 +203,26 @@ extension GrayedStore {
             let previous = sets.last(where: \.isCompleted)
             let row = WorkoutSet(id: UUID().uuidString, ownerId: ownerId, workoutExerciseId: workoutExerciseId,
                                  position: sets.count, weight: previous?.weight ?? .zero(unit),
-                                 reps: previous?.reps ?? 0, createdAt: now, updatedAt: now)
+                                 reps: previous?.reps ?? 0, plates: previous?.plates, createdAt: now, updatedAt: now)
             aggregate.exercises[index].sets.append(row)
+        }
+    }
+
+    /// Save a calculator selection without marking a pending row complete.
+    public func applyPlates(workoutId: String, ownerId: String, setId: String, weight: Weight,
+                            plates: StoredPlateComposition, accountId: String,
+                            now: Int64 = GrayedStore.nowMilliseconds()) throws -> WorkoutAggregate {
+        guard plates.matches(weight), weight.hundredths <= WeightInput.maximumHundredths
+        else { throw WorkoutCommandError.invalidSet }
+        return try mutateActive(workoutId: workoutId, ownerId: ownerId, accountId: accountId, now: now) { workout, _ in
+            for i in workout.exercises.indices {
+                guard let j = workout.exercises[i].sets.firstIndex(where: { $0.id == setId }) else { continue }
+                workout.exercises[i].sets[j].weight = weight
+                workout.exercises[i].sets[j].plates = plates
+                workout.exercises[i].sets[j].updatedAt = now
+                return
+            }
+            throw WorkoutCommandError.notFound
         }
     }
 
@@ -194,6 +233,7 @@ extension GrayedStore {
         setId: String? = nil,
         weight: Weight,
         reps: Int,
+        plates: StoredPlateComposition? = nil,
         accountId: String,
         now: Int64 = GrayedStore.nowMilliseconds()
     ) throws -> WorkoutAggregate {
@@ -212,6 +252,7 @@ extension GrayedStore {
             if let pending {
                 var set = aggregate.exercises[index].sets[pending]
                 set.weight = weight
+                set.plates = plates?.matches(weight) == true ? plates : nil
                 set.reps = reps
                 set.completedAt = set.completedAt ?? now
                 set.updatedAt = now
@@ -225,6 +266,7 @@ extension GrayedStore {
                 position: aggregate.exercises[index].sets.count,
                 weight: weight,
                 reps: reps,
+                plates: plates,
                 completedAt: now,
                 createdAt: now,
                 updatedAt: now
@@ -274,11 +316,19 @@ extension GrayedStore {
         accountId: String,
         now: Int64 = GrayedStore.nowMilliseconds()
     ) throws -> WorkoutAggregate {
-        try mutateActive(workoutId: workoutId, ownerId: ownerId, accountId: accountId, now: now) { aggregate, _ in
+        try mutateActive(workoutId: workoutId, ownerId: ownerId, accountId: accountId, now: now) { aggregate, db in
             let logged = aggregate.exercises.contains { exercise in
                 exercise.sets.contains { $0.completedAt != nil && $0.deletedAt == nil }
             }
             guard logged else { throw WorkoutCommandError.noLoggedSets }
+            // History and sync contain logged sets only. Keep unused slots locally for Undo.
+            try db.execute(sql: "DELETE FROM workoutRecovery WHERE endedAt <= ? OR workoutId = ?",
+                           arguments: [now - WorkoutAggregate.recoveryWindow, workoutId])
+            let pending = aggregate.exercises.flatMap(\.sets).filter { !$0.isCompleted }
+            if !pending.isEmpty {
+                try db.execute(sql: "INSERT INTO workoutRecovery VALUES (?, ?, ?)",
+                               arguments: [workoutId, now, try JSONEncoder().encode(pending)])
+            }
             for index in aggregate.exercises.indices {
                 aggregate.exercises[index].sets.removeAll { !$0.isCompleted }
                 for position in aggregate.exercises[index].sets.indices {
@@ -287,6 +337,41 @@ extension GrayedStore {
             }
             aggregate.workout.status = .completed
             aggregate.workout.endedAt = now
+        }
+    }
+
+    public func resumeWorkout(
+        workoutId: String, ownerId: String, accountId: String,
+        now: Int64 = GrayedStore.nowMilliseconds()
+    ) throws -> WorkoutAggregate {
+        try database.writer.write { db in
+            var row = try Self.requireWorkout(id: workoutId, ownerId: ownerId, in: db)
+            guard row.canResume(at: now) else { throw WorkoutCommandError.resumeUnavailable }
+            guard try Self.loadActiveWorkout(ownerId: ownerId, in: db) == nil else {
+                throw WorkoutCommandError.alreadyActive
+            }
+            if let data = try Data.fetchOne(db,
+                sql: "SELECT pendingSets FROM workoutRecovery WHERE workoutId = ? AND endedAt = ?",
+                arguments: [workoutId, row.workout.endedAt]) {
+                // Merge into the latest saved exercises, preserving any subsequent history edits.
+                let pending = try JSONDecoder().decode([WorkoutSet].self, from: data)
+                for index in row.exercises.indices {
+                    var exercise = row.exercises[index]
+                    for set in pending where set.workoutExerciseId == exercise.exercise.id
+                        && !exercise.sets.contains(where: { $0.id == set.id }) {
+                        exercise.sets.insert(set, at: min(max(0, set.position), exercise.sets.count))
+                    }
+                    for i in exercise.sets.indices { exercise.sets[i].position = i }
+                    row.exercises[index] = exercise
+                }
+                try db.execute(sql: "DELETE FROM workoutRecovery WHERE workoutId = ?", arguments: [workoutId])
+            }
+            row.workout.status = .active
+            row.workout.endedAt = nil
+            row.workout.updatedAt = max(now, row.workout.updatedAt + 1)
+            _ = try Self.commitWorkoutAggregate(row, accountId: accountId, opId: UUID().uuidString,
+                baseVersion: nil, createdAt: now, beforeOutboxCommit: nil, in: db)
+            return row
         }
     }
 

@@ -336,6 +336,7 @@ struct WorkoutSetRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
     var weight: Int64
     var unit: String
     var reps: Int
+    var plates: StoredPlateComposition?
     var templateSlot: TemplateSlot?
     var completedAt: Int64?
     var createdAt: Int64
@@ -350,6 +351,7 @@ struct WorkoutSetRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
         self.weight = model.weight.hundredths
         self.unit = model.weight.unit.rawValue
         self.reps = model.reps
+        self.plates = model.plates?.matches(model.weight) == true ? model.plates : nil
         self.templateSlot = model.templateSlot
         self.completedAt = model.completedAt
         self.createdAt = model.createdAt
@@ -365,6 +367,7 @@ struct WorkoutSetRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
             position: position,
             weight: Weight(hundredths: weight, unit: WeightUnit(rawValue: unit) ?? .lb),
             reps: reps,
+            plates: plates,
             templateSlot: templateSlot,
             completedAt: completedAt,
             createdAt: createdAt,

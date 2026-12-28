@@ -1,10 +1,14 @@
 import AuthenticationServices
 import ClerkKit
 import GrayedCore
+import GrayedStore
 import SwiftUI
 
 struct WorkoutsView: View {
     @Environment(AppContainer.self) private var container
+    @Environment(\.scenePhase) private var phase
+    @AppStorage("dismissedWorkoutRecovery") private var dismissedRecovery = ""
+    @State private var filter = "All"
     @State private var path = NavigationPath()
     private enum Page: Hashable { case today, templates, history }
     @State private var tab: Page = .today
@@ -58,6 +62,8 @@ struct WorkoutsView: View {
                     case let .detail(id, justFinished):
                         WorkoutDetailView(workoutId: id, justFinished: justFinished) {
                             path = NavigationPath()
+                        } onResumed: {
+                            path = NavigationPath([WorkoutRoute.active(id)])
                         }
                     case let .edit(id):
                         EditWorkoutView(workoutId: id)
@@ -81,6 +87,9 @@ struct WorkoutsView: View {
                 }
                 .onAppear { container.reloadLocal(schedule: false) }
         }
+        .onAppear { container.health.start() }
+        .onDisappear { container.health.stop() }
+        .task(id: phase) { if phase == .active { container.health.start(); await container.health.fetch() } }
     }
 
     @ViewBuilder
@@ -113,7 +122,7 @@ struct WorkoutsView: View {
 
     private func today(_ date: Date) -> some View {
         let dashboard = WorkoutDashboard(ownerId: container.ownerId, templates: container.templates,
-            workouts: container.history + [container.activeWorkout].compactMap { $0 }, now: date)
+            workouts: container.history.filter { !$0.activity } + [container.activeWorkout].compactMap { $0 }, now: date)
         return ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 1) {
@@ -133,6 +142,7 @@ struct WorkoutsView: View {
                             .font(.headline).frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.glassProminent)
+                    recoveryCard
                 }
                 VStack(spacing: 8) {
                     sectionHeading("From a template", page: .templates)
@@ -153,7 +163,7 @@ struct WorkoutsView: View {
                 }
                 Divider()
                 WeeklyProgress(dashboard: dashboard, goal: min(7, max(1, container.settings.weeklyGoal)))
-                if let workout = container.history.first {
+                if let workout = container.history.first(where: { !$0.activity }) {
                     VStack(spacing: 8) {
                         sectionHeading("Last workout", page: .history)
                         historyLink(workout)
@@ -167,9 +177,52 @@ struct WorkoutsView: View {
         .background(LiftStyle.canvas)
     }
 
+    @ViewBuilder
+    private var recoveryCard: some View {
+        let now = GrayedStore.nowMilliseconds()
+        if let row = container.history.filter({ $0.canResume(at: now) }).max(by: {
+            ($0.workout.endedAt ?? 0) < ($1.workout.endedAt ?? 0)
+        }), let end = row.workout.endedAt {
+            let key = "\(row.workout.ownerId):\(row.workout.id):\(end)"
+            if dismissedRecovery != key {
+                BeforeDeadline(row.resumeDeadline) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(row.workout.details?.title ?? container.templates.first {
+                                    $0.template.id == row.workout.templateId
+                                }?.template.name ?? "Quick Start").font(.headline)
+                                let minutes = (now - end) / 60_000
+                                Text(minutes == 0 ? "Finished just now" : "Finished \(minutes) min ago")
+                                    .font(.subheadline).foregroundStyle(LiftStyle.muted)
+                            }
+                            Spacer()
+                            Button { dismissedRecovery = key } label: {
+                                Image(systemName: "xmark").frame(width: 44, height: 44)
+                            }
+                            .accessibilityLabel("Dismiss workout recovery")
+                        }
+                        PrimaryAction("Resume Workout") { reopen(row.workout.id) }
+                    }
+                    .padding(16)
+                    .liftCard()
+                }
+            }
+        }
+    }
+
+    private func reopen(_ id: String) {
+        do {
+            try container.resumeWorkout(workoutId: id)
+            path.append(WorkoutRoute.active(id))
+        } catch {
+            actionError = error.localizedDescription
+        }
+    }
+
     private func resumePanel(_ active: WorkoutAggregate) -> some View {
         let start = Date(timeIntervalSince1970: Double(active.workout.startedAt) / 1000)
-        let title = container.templates.first { $0.template.id == active.workout.templateId }?.template.name
+        let title = active.workout.details?.title ?? container.templates.first { $0.template.id == active.workout.templateId }?.template.name
         let next = active.exercises.first { $0.sets.contains { !$0.isCompleted } }
         let logged = active.exercises.reduce(0) { $0 + $1.sets.filter(\.isCompleted).count }
         return VStack(alignment: .leading, spacing: 10) {
@@ -261,12 +314,48 @@ struct WorkoutsView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
                 LiftHeading("History")
-                if container.history.isEmpty {
+                Picker("Filter", selection: $filter) {
+                    ForEach(["All","Strength","Activities"], id: \.self) { Text($0) }
+                }.pickerStyle(.segmented)
+                let pending = container.health.state.reviews
+                if !pending.isEmpty || !container.health.state.resolved.isEmpty {
+                    NavigationLink {
+                        ReviewList(health: container.health)
+                    } label: {
+                        HStack {
+                            if pending.isEmpty { Label("Workout reviews", systemImage: "checkmark.circle") } else { Label("Needs Review (\(pending.count))", systemImage: "exclamationmark.circle") }
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.caption.bold())
+                        }
+                        .font(.headline).foregroundStyle(LiftStyle.accent).padding(14)
+                        .background(LiftStyle.accentWash, in: RoundedRectangle(cornerRadius: 14))
+                    }.buttonStyle(.plain)
+                }
+                let feed = HistoryItem.feed(container.history, container.health.state, filter)
+                if feed.isEmpty {
                     ContentUnavailableView("No workouts yet", systemImage: "dumbbell",
                         description: Text("Finished workouts will appear here."))
                 }
-                ForEach(container.history, id: \.workout.id) { workout in
-                    historyLink(workout)
+                ForEach(feed) { item in
+                    switch item {
+                    case .workout(let row):
+                        HStack {
+                            historyLink(row)
+                            if container.activeWorkout == nil, row.canResume(at: GrayedStore.nowMilliseconds()) {
+                                BeforeDeadline(row.resumeDeadline) {
+                                    Menu {
+                                        Button("Resume Workout", systemImage: "arrow.uturn.backward") {
+                                            reopen(row.workout.id)
+                                        }
+                                    } label: {
+                                        Image(systemName: "ellipsis").frame(width: 44, height: 44)
+                                    }
+                                    .accessibilityLabel("Workout options")
+                                }
+                            }
+                        }
+                    case .health(let entry): HealthLink(entry: entry, health: container.health, inHistory: true).buttonStyle(.plain)
+                    }
                 }
             }
             .padding(18)

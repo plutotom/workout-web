@@ -65,3 +65,44 @@ struct DeviceBackupTests {
         #expect(try store.fetchAllOutbox().isEmpty)
     }
 }
+
+extension DeviceBackupTests {
+    @Test func nativeLibraryRoundTrip() throws {
+        let source = GrayedStore(database: try .inMemory())
+        try SampleData.populateRepresentativeV1Data(in: source)
+        let owner = SampleData.ownerId
+        let active = try source.activeOrNewWorkout(ownerId: owner, accountId: owner,
+                                                  templateId: SampleData.pushTemplate.template.id)
+        let other = try source.activeOrNewWorkout(ownerId: "other", accountId: "other")
+        let queued = try source.fetchAllOutbox()
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let data = try DeviceBackup.export(from: source, ownerId: owner)
+        try data.write(to: file)
+        let text = String(decoding: data, as: UTF8.self)
+        #expect(!text.contains(other.workout.id))
+        #expect(!text.contains("op-wk-1"))
+        #expect(try source.fetchAllOutbox() == queued)
+        let backup = try DeviceBackup.read(file)
+        #expect(backup.hasActiveWorkout && backup.workoutCount == 1 && backup.templateCount == 1)
+        let restored = GrayedStore(database: try .inMemory())
+        let result = try backup.restore(to: restored)
+        #expect(result.workouts == 2 && result.templates == 1)
+        let workout = try #require(try restored.completedWorkouts(ownerId: "local").first)
+        let original = SampleData.completedWorkout
+        #expect(workout.workout.id == original.workout.id)
+        #expect(workout.exercises[0].sets.map(\.weight) == original.exercises[0].sets.map(\.weight))
+        #expect(workout.exercises[0].sets.allSatisfy { $0.ownerId == "local" })
+        #expect(try restored.fetchActiveWorkout(ownerId: "local")?.workout.id == active.workout.id)
+        #expect(try restored.fetchSettings(ownerId: "local")?.barWeight == SampleData.settings.barWeight)
+        #expect(try restored.fetchMachines(ownerId: "local").first?.id == SampleData.cornerRack.id)
+        #expect(try restored.fetchPlaces(ownerId: "local").first?.id == SampleData.homeGym.id)
+        #expect(try restored.customExercises(ownerId: "local").first?.id == SampleData.customBeltSquat.id)
+        #expect(try backup.restore(to: restored).workouts == 0)
+        #expect(try restored.fetchAllOutbox().isEmpty)
+        let busy = GrayedStore(database: try .inMemory())
+        let current = try busy.activeOrNewWorkout(ownerId: "local", accountId: "local")
+        #expect(try backup.restore(to: busy).skippedActive)
+        #expect(try busy.fetchActiveWorkout(ownerId: "local") == current)
+    }
+}
