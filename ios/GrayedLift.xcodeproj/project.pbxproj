@@ -8,12 +8,11 @@
 
 /* Begin PBXBuildFile section */
 		00DE13B6D63E45BF1397FB90 /* GrayedStore in Frameworks */ = {isa = PBXBuildFile; productRef = B12ADB83F218CD57A839B019 /* GrayedStore */; };
-		D0191D2376A5B9AD34A3FAE1 /* HealthImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 807A1FEB3C01DC46D6E757BA /* HealthImport.swift */; };
-		DD7AE65F91BF7B5C6D7D6549 /* HealthSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF9B08B333BC98991133E52 /* HealthSamples.swift */; };
-		DE2D8C5D1C6F7F7058B8E4A9 /* HealthViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 661E23372437285853DA7CF2 /* HealthViews.swift */; };
 		044B59B21067EFCA08A7B563 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACA12AB3DEDB980260EA9B26 /* SettingsView.swift */; };
 		05243EF2BCDFF7CAA74A4B95 /* GrayedCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8C8821AD69F27622A1F1F368 /* GrayedCore */; };
+		059168DB10117B4AA22A3952 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0274F35AF359429DC1B6953B /* Assets.xcassets */; };
 		0D82E4409222E75C4BA8D986 /* PlacesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A8DE103C55465F64E87FF4A /* PlacesView.swift */; };
+		292F14CE8055CD1986AF19EC /* EmailAuthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF14314525610FBD0EB6437E /* EmailAuthView.swift */; };
 		4EE97F57DC89DF23722A9939 /* GrayedLiftApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14BC34CA5AF2E15B377060DF /* GrayedLiftApp.swift */; };
 		67653074FC04B40BD9FD05E1 /* EditWorkoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21FCFC147DCC94E82F514359 /* EditWorkoutView.swift */; };
 		6D1F2B241871B8F90269E94C /* TemplateEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 713BBB6751EECAB3007AAC70 /* TemplateEditor.swift */; };
@@ -21,48 +20,51 @@
 		8086863C78D46A7CFEF7F2A5 /* ActiveWorkoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63E35FC5619743C85670CB0D /* ActiveWorkoutView.swift */; };
 		979B63C69DC45D1E6B0C44E6 /* WorkoutsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D5C7E29958BFF825AC2A229 /* WorkoutsView.swift */; };
 		9F55A72CB667B9DAA612766B /* GrayedLiftWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 165A2645D92823E892095AC8 /* GrayedLiftWatchApp.swift */; };
-		28475C6C57FF4630A047B198 /* LiftStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 006508C276BC401BB442D858 /* LiftStyle.swift */; };
+		ABA50FE845B81FB75387ADCC /* LiftStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD828F10E33744FCDC9B689F /* LiftStyle.swift */; };
 		ACF96AF953883051246CF39E /* WorkoutRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F4F33F8579AB232234AEBC /* WorkoutRoute.swift */; };
+		B168E946C5C917570E4F6F48 /* DeviceMergeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0BC7A586641C7BA827CC705 /* DeviceMergeView.swift */; };
 		BE120D176BA98BD678847D4B /* AppContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C72179999C2D866A0F1B7503 /* AppContainer.swift */; };
 		C1E1C44557EA459D58307F4B /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 081DDEEC08D392685B885160 /* AppConfig.swift */; };
+		D0191D2376A5B9AD34A3FAE1 /* HealthImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 807A1FEB3C01DC46D6E757BA /* HealthImport.swift */; };
 		D53D6B33F0C4D9E9F3C83427 /* ClerkAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC2FF78704A73AE4E045F960 /* ClerkAuthService.swift */; };
-		8F577DA535994077B2EA3261 /* EmailAuthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 352C617DDDD64208B89A1442 /* EmailAuthView.swift */; };
+		D866C7138842FD39A8EFB571 /* EmailAuthFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EB93A019521D253817C803E /* EmailAuthFlow.swift */; };
+		DD7AE65F91BF7B5C6D7D6549 /* HealthSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF9B08B333BC98991133E52 /* HealthSamples.swift */; };
+		DE2D8C5D1C6F7F7058B8E4A9 /* HealthViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 661E23372437285853DA7CF2 /* HealthViews.swift */; };
 		E136F1DB771B18B41B01C93D /* ExerciseLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ECBD755FCBD71C45D030516 /* ExerciseLibraryView.swift */; };
-		85A91E29B1EA45A4B65536C1 /* EmailAuthFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F391D04925541C28D53171A /* EmailAuthFlow.swift */; };
 		E9FE924AFF4C732155AE5487 /* WorkoutDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8552B694F809F0E364DF532 /* WorkoutDetailView.swift */; };
 		EEFDF8FA7BD262C77561495C /* ClerkKit in Frameworks */ = {isa = PBXBuildFile; productRef = 1CA586D88190A44F0EAEA4AD /* ClerkKit */; };
-		DCBEDA92413745579A66EC72 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 564B2CE491A348CF948206F3 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0274F35AF359429DC1B6953B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		081DDEEC08D392685B885160 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
 		14BC34CA5AF2E15B377060DF /* GrayedLiftApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrayedLiftApp.swift; sourceTree = "<group>"; };
 		165A2645D92823E892095AC8 /* GrayedLiftWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrayedLiftWatchApp.swift; sourceTree = "<group>"; };
 		1A8DE103C55465F64E87FF4A /* PlacesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacesView.swift; sourceTree = "<group>"; };
-		006508C276BC401BB442D858 /* LiftStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiftStyle.swift; sourceTree = "<group>"; };
 		21F4F33F8579AB232234AEBC /* WorkoutRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutRoute.swift; sourceTree = "<group>"; };
 		21FCFC147DCC94E82F514359 /* EditWorkoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditWorkoutView.swift; sourceTree = "<group>"; };
+		3ECBD755FCBD71C45D030516 /* ExerciseLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseLibraryView.swift; sourceTree = "<group>"; };
 		63E35FC5619743C85670CB0D /* ActiveWorkoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveWorkoutView.swift; sourceTree = "<group>"; };
+		661E23372437285853DA7CF2 /* HealthViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthViews.swift; sourceTree = "<group>"; };
+		6BF9B08B333BC98991133E52 /* HealthSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthSamples.swift; sourceTree = "<group>"; };
 		713BBB6751EECAB3007AAC70 /* TemplateEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemplateEditor.swift; sourceTree = "<group>"; };
+		7EB93A019521D253817C803E /* EmailAuthFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailAuthFlow.swift; sourceTree = "<group>"; };
+		807A1FEB3C01DC46D6E757BA /* HealthImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthImport.swift; sourceTree = "<group>"; };
 		89B2A3598079C4D1A410B9B5 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		9D5C7E29958BFF825AC2A229 /* WorkoutsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutsView.swift; sourceTree = "<group>"; };
 		A56BE6F87D628DFB2FE163E4 /* GrayedLift.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GrayedLift.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AB053A5CB41B6B1463AB5BB0 /* PlateCalculatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlateCalculatorView.swift; sourceTree = "<group>"; };
-		661E23372437285853DA7CF2 /* HealthViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthViews.swift; sourceTree = "<group>"; };
-		6BF9B08B333BC98991133E52 /* HealthSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthSamples.swift; sourceTree = "<group>"; };
-		807A1FEB3C01DC46D6E757BA /* HealthImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthImport.swift; sourceTree = "<group>"; };
 		ACA12AB3DEDB980260EA9B26 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		AD828F10E33744FCDC9B689F /* LiftStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiftStyle.swift; sourceTree = "<group>"; };
 		BD48412320C5055B88CF47FE /* GrayedCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GrayedCore; path = Packages/GrayedCore; sourceTree = SOURCE_ROOT; };
+		BF14314525610FBD0EB6437E /* EmailAuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailAuthView.swift; sourceTree = "<group>"; };
 		C72179999C2D866A0F1B7503 /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainer.swift; sourceTree = "<group>"; };
 		CE5FEF0CC02DE0F13C351B64 /* GrayedLift.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GrayedLift.entitlements; sourceTree = "<group>"; };
 		D8552B694F809F0E364DF532 /* WorkoutDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutDetailView.swift; sourceTree = "<group>"; };
 		E38AD358BF30B14B940542BB /* GrayedStore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GrayedStore; path = Packages/GrayedStore; sourceTree = SOURCE_ROOT; };
 		EC2FF78704A73AE4E045F960 /* ClerkAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClerkAuthService.swift; sourceTree = "<group>"; };
-		352C617DDDD64208B89A1442 /* EmailAuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailAuthView.swift; sourceTree = "<group>"; };
-		3ECBD755FCBD71C45D030516 /* ExerciseLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseLibraryView.swift; sourceTree = "<group>"; };
-		5F391D04925541C28D53171A /* EmailAuthFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailAuthFlow.swift; sourceTree = "<group>"; };
+		F0BC7A586641C7BA827CC705 /* DeviceMergeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceMergeView.swift; sourceTree = "<group>"; };
 		FA9B6B11CCB9762DBC3F8219 /* GrayedLiftWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GrayedLiftWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		564B2CE491A348CF948206F3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -103,20 +105,21 @@
 				081DDEEC08D392685B885160 /* AppConfig.swift */,
 				C72179999C2D866A0F1B7503 /* AppContainer.swift */,
 				EC2FF78704A73AE4E045F960 /* ClerkAuthService.swift */,
-				352C617DDDD64208B89A1442 /* EmailAuthView.swift */,
-				3ECBD755FCBD71C45D030516 /* ExerciseLibraryView.swift */,
-				5F391D04925541C28D53171A /* EmailAuthFlow.swift */,
+				F0BC7A586641C7BA827CC705 /* DeviceMergeView.swift */,
 				21FCFC147DCC94E82F514359 /* EditWorkoutView.swift */,
+				7EB93A019521D253817C803E /* EmailAuthFlow.swift */,
+				BF14314525610FBD0EB6437E /* EmailAuthView.swift */,
+				3ECBD755FCBD71C45D030516 /* ExerciseLibraryView.swift */,
 				14BC34CA5AF2E15B377060DF /* GrayedLiftApp.swift */,
-				1A8DE103C55465F64E87FF4A /* PlacesView.swift */,
-				AB053A5CB41B6B1463AB5BB0 /* PlateCalculatorView.swift */,
 				807A1FEB3C01DC46D6E757BA /* HealthImport.swift */,
 				6BF9B08B333BC98991133E52 /* HealthSamples.swift */,
 				661E23372437285853DA7CF2 /* HealthViews.swift */,
+				AD828F10E33744FCDC9B689F /* LiftStyle.swift */,
+				1A8DE103C55465F64E87FF4A /* PlacesView.swift */,
+				AB053A5CB41B6B1463AB5BB0 /* PlateCalculatorView.swift */,
 				ACA12AB3DEDB980260EA9B26 /* SettingsView.swift */,
 				713BBB6751EECAB3007AAC70 /* TemplateEditor.swift */,
 				D8552B694F809F0E364DF532 /* WorkoutDetailView.swift */,
-				006508C276BC401BB442D858 /* LiftStyle.swift */,
 				21F4F33F8579AB232234AEBC /* WorkoutRoute.swift */,
 				9D5C7E29958BFF825AC2A229 /* WorkoutsView.swift */,
 			);
@@ -152,7 +155,7 @@
 		EF37F6ABB622EFB759440B46 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				564B2CE491A348CF948206F3 /* Assets.xcassets */,
+				0274F35AF359429DC1B6953B /* Assets.xcassets */,
 				CE5FEF0CC02DE0F13C351B64 /* GrayedLift.entitlements */,
 			);
 			path = Resources;
@@ -193,8 +196,8 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = E57FD74B4070255876CF42FA /* Build configuration list for PBXNativeTarget "GrayedLift" */;
 			buildPhases = (
-				1FC4FBA97B804405965B5C83 /* Resources */,
 				CA391DFB8F3F7E3FFB5A5D7B /* Sources */,
+				7A75DDF52C98673667AA1CBF /* Resources */,
 				8CE25EA2CA435DB210BE095C /* Frameworks */,
 			);
 			buildRules = (
@@ -256,11 +259,11 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		1FC4FBA97B804405965B5C83 /* Resources */ = {
+		7A75DDF52C98673667AA1CBF /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DCBEDA92413745579A66EC72 /* Assets.xcassets in Resources */,
+				059168DB10117B4AA22A3952 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -275,20 +278,21 @@
 				C1E1C44557EA459D58307F4B /* AppConfig.swift in Sources */,
 				BE120D176BA98BD678847D4B /* AppContainer.swift in Sources */,
 				D53D6B33F0C4D9E9F3C83427 /* ClerkAuthService.swift in Sources */,
-				8F577DA535994077B2EA3261 /* EmailAuthView.swift in Sources */,
-				E136F1DB771B18B41B01C93D /* ExerciseLibraryView.swift in Sources */,
-				85A91E29B1EA45A4B65536C1 /* EmailAuthFlow.swift in Sources */,
+				B168E946C5C917570E4F6F48 /* DeviceMergeView.swift in Sources */,
 				67653074FC04B40BD9FD05E1 /* EditWorkoutView.swift in Sources */,
+				D866C7138842FD39A8EFB571 /* EmailAuthFlow.swift in Sources */,
+				292F14CE8055CD1986AF19EC /* EmailAuthView.swift in Sources */,
+				E136F1DB771B18B41B01C93D /* ExerciseLibraryView.swift in Sources */,
 				4EE97F57DC89DF23722A9939 /* GrayedLiftApp.swift in Sources */,
-				0D82E4409222E75C4BA8D986 /* PlacesView.swift in Sources */,
-				7CFC94310EA42A22F41E43EC /* PlateCalculatorView.swift in Sources */,
 				D0191D2376A5B9AD34A3FAE1 /* HealthImport.swift in Sources */,
 				DD7AE65F91BF7B5C6D7D6549 /* HealthSamples.swift in Sources */,
 				DE2D8C5D1C6F7F7058B8E4A9 /* HealthViews.swift in Sources */,
+				ABA50FE845B81FB75387ADCC /* LiftStyle.swift in Sources */,
+				0D82E4409222E75C4BA8D986 /* PlacesView.swift in Sources */,
+				7CFC94310EA42A22F41E43EC /* PlateCalculatorView.swift in Sources */,
 				044B59B21067EFCA08A7B563 /* SettingsView.swift in Sources */,
 				6D1F2B241871B8F90269E94C /* TemplateEditor.swift in Sources */,
 				E9FE924AFF4C732155AE5487 /* WorkoutDetailView.swift in Sources */,
-				28475C6C57FF4630A047B198 /* LiftStyle.swift in Sources */,
 				ACF96AF953883051246CF39E /* WorkoutRoute.swift in Sources */,
 				979B63C69DC45D1E6B0C44E6 /* WorkoutsView.swift in Sources */,
 			);
@@ -340,7 +344,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 35;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 3CVY7K9AJ6;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -387,9 +391,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.isaiahproctor.workout.local;
+				PRODUCT_BUNDLE_IDENTIFIER = com.isaiahproctor.training;
 				PRODUCT_MODULE_NAME = GrayedLift;
-				PRODUCT_NAME = "Grayed Lift";
+				PRODUCT_NAME = "Tiny Plates";
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -411,9 +415,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.isaiahproctor.workout.local;
+				PRODUCT_BUNDLE_IDENTIFIER = com.isaiahproctor.training;
 				PRODUCT_MODULE_NAME = GrayedLift;
-				PRODUCT_NAME = "Grayed Lift";
+				PRODUCT_NAME = "Tiny Plates";
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -427,9 +431,9 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = GrayedLiftWatch/Info.plist;
-				PRODUCT_BUNDLE_IDENTIFIER = com.isaiahproctor.workout.local.watchkitapp;
+				PRODUCT_BUNDLE_IDENTIFIER = com.isaiahproctor.training.watchkitapp;
 				PRODUCT_MODULE_NAME = GrayedLiftWatch;
-				PRODUCT_NAME = "Grayed Lift Watch";
+				PRODUCT_NAME = "Tiny Plates Watch";
 				SDKROOT = watchos;
 				SKIP_INSTALL = NO;
 				TARGETED_DEVICE_FAMILY = 4;
@@ -443,9 +447,9 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = GrayedLiftWatch/Info.plist;
-				PRODUCT_BUNDLE_IDENTIFIER = com.isaiahproctor.workout.local.watchkitapp;
+				PRODUCT_BUNDLE_IDENTIFIER = com.isaiahproctor.training.watchkitapp;
 				PRODUCT_MODULE_NAME = GrayedLiftWatch;
-				PRODUCT_NAME = "Grayed Lift Watch";
+				PRODUCT_NAME = "Tiny Plates Watch";
 				SDKROOT = watchos;
 				SKIP_INSTALL = NO;
 				TARGETED_DEVICE_FAMILY = 4;
@@ -488,7 +492,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 35;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 3CVY7K9AJ6;
 				ENABLE_NS_ASSERTIONS = NO;

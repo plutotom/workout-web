@@ -20,6 +20,7 @@ final class AppContainer {
     let ownerId: String
     let health = HealthImport()
     private(set) var syncing = false
+    private(set) var readyForDeviceMerge = false
     private(set) var syncMessage = "Saved on this device."
     private(set) var showSyncNotice = false
     private(set) var customExercises: [Exercise] = []
@@ -100,6 +101,7 @@ final class AppContainer {
         guard let transport, let store, authService.signedInAccountId == ownerId else { return }
         guard !syncing else { syncRequested = true; return }
         syncing = true
+        readyForDeviceMerge = false
         showSyncNotice = true
         defer {
             syncing = false
@@ -119,6 +121,8 @@ final class AppContainer {
             let engine = SyncEngine(store: store, transport: transport)
             let result = try await engine.sync(accountId: ownerId)
             if result.pull.pagesFetched == 50 { syncRequested = true }
+            // Never compare with a partial library during legacy import or a failed pull.
+            readyForDeviceMerge = !syncRequested && authService.signedInAccountId == ownerId
             showSyncNotice = status == .noMatch
             syncMessage = status == .noMatch
                 ? "Synced. No previous account found for this email."

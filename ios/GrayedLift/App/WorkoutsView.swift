@@ -33,11 +33,11 @@ struct WorkoutsView: View {
     var body: some View {
         NavigationStack(path: $path) {
             Group { homeContent }
-                .navigationTitle("Grayed Lift")
+                .navigationTitle("Tiny Plates")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .principal) {
-                        Label("Grayed Lift", systemImage: "dumbbell.fill")
+                        Label("Tiny Plates", systemImage: "dumbbell.fill")
                             .labelStyle(.titleAndIcon)
                             .font(.headline.bold())
                             .foregroundStyle(LiftStyle.ink)
@@ -87,6 +87,7 @@ struct WorkoutsView: View {
                 }
                 .onAppear { container.reloadLocal(schedule: false) }
         }
+        .modifier(DeviceMergePrompt(atHome: path.isEmpty && editor == nil))
         .onAppear { container.health.start() }
         .onDisappear { container.health.stop() }
         .task(id: phase) { if phase == .active { container.health.start(); await container.health.fetch() } }

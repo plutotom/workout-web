@@ -243,7 +243,9 @@ public final class SyncEngine: Sendable {
             aggregateType: entry.aggregateType,
             aggregateId: entry.aggregateId,
             baseVersion: entry.baseVersion,
-            updatedAt: updatedAt,
+            // A first device copy must lose to any concurrent server version, even
+            // a deletion. Only the conflict clock is zero, the document keeps its dates.
+            updatedAt: entry.opId.hasPrefix(DeviceMerge.opPrefix) ? 0 : updatedAt,
             deletedAt: deletedAt,
             doc: doc
         )

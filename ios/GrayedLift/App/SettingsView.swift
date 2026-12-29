@@ -159,6 +159,9 @@ private struct AccountSettingsSection: View {
                     } else {
                         Text("Sync unavailable in this build.")
                     }
+                    if container.transport != nil {
+                        NavigationLink("Merge Device Workouts") { DeviceMergeView() }
+                    }
                     Button("Show Device Workouts") { showDeviceWorkouts.wrappedValue = true }
                 }
                 Button("Sign Out", role: .destructive) {
@@ -345,7 +348,7 @@ private struct BackupImportSection: View {
                 }.value
                 guard !Task.isCancelled else { return }
                 let stamp = Date.now.ISO8601Format().replacingOccurrences(of: ":", with: "-")
-                filename = "Grayed Lift \(label) \(stamp).json"
+                filename = "Tiny Plates \(label) \(stamp).json"
                 document = BackupDocument(data: data)
                 exporting = true
             } catch { failure = error.localizedDescription }

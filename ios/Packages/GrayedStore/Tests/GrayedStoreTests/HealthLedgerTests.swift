@@ -24,10 +24,11 @@ struct HealthLedgerTests {
   }
 
   @Test func refusesOwnWorkoutsAndInvalidIntervals() {
-    let app = "com.isaiahproctor.workout.local"
-    #expect(sample(bundle: app) == nil)
-    #expect(sample(bundle: app + ".watchkitapp") == nil)
-    #expect(sample(syncID: app + ":session:abc") == nil)
+    for app in ["com.isaiahproctor.workout.local", "com.isaiahproctor.training"] {
+      #expect(sample(bundle: app) == nil)
+      #expect(sample(bundle: app + ".watchkitapp") == nil)
+      #expect(sample(syncID: app + ":session:abc") == nil)
+    }
     #expect(sample(duration: 0) == nil)
     #expect(sample(duration: 0.5) != nil)
   }

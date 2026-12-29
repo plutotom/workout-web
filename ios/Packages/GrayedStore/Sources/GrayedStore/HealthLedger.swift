@@ -29,9 +29,10 @@ public struct HealthEntry: Codable, Identifiable, Equatable, Sendable {
     id: String, kind: String, source: String, bundle: String, syncID: String?,
     start: Date, end: Date, duration: Double, distance: Double?, energy: Double?
   ) {
-    let app = "com.isaiahproctor.workout.local"
-    guard !id.isEmpty, bundle != app, !bundle.hasPrefix(app + "."),
-      syncID?.hasPrefix(app + ":session:") != true,
+    let ownApps = ["com.isaiahproctor.workout.local", "com.isaiahproctor.training"]
+    guard !id.isEmpty, !ownApps.contains(where: { app in
+      bundle == app || bundle.hasPrefix(app + ".") || syncID?.hasPrefix(app + ":session:") == true
+    }),
       end > start, duration.isFinite, duration > 0
     else { return nil }
     self.id = id.lowercased()

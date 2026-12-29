@@ -92,10 +92,10 @@ struct HealthSettings: View {
             )
           } else if notificationsDenied {
             Text(
-              "Notifications are off in iOS. Allow them in Settings → Notifications → Grayed Lift.")
+              "Notifications are off in iOS. Allow them in Settings → Notifications → Tiny Plates.")
           } else {
             Text(
-              "Grayed Lift checks for matching workouts automatically. Notifications only cover recent imports."
+              "Tiny Plates checks for matching workouts automatically. Notifications only cover recent imports."
             )
           }
         }
@@ -150,7 +150,7 @@ struct HealthSettings: View {
       Button("Cancel", role: .cancel) {}
     } message: {
       Text(
-        "Imports stop for \(library). Saved workouts stay in Grayed Lift. Apple Health permissions are unchanged."
+        "Imports stop for \(library). Saved workouts stay in Tiny Plates. Apple Health permissions are unchanged."
       )
     }
     .task(id: phase) {
@@ -321,7 +321,7 @@ struct HealthSettings: View {
     Form {
       Section("Read only") {
         Text(
-          "Grayed Lift never writes to Apple Health. Workout summaries stay on this device and are included in your JSON backups."
+          "Tiny Plates never writes to Apple Health. Workout summaries stay on this device and are included in your JSON backups."
         )
       }
       if state.excluded.contains(where: { $0.hasPrefix("com.apple.") }) {
@@ -338,7 +338,7 @@ struct HealthSettings: View {
       }
       Section("Check permissions") {
         Text(
-          "Open Health → Profile → Apps → Grayed Lift. iOS may limit what this app can see, even while connected. Missing results never erase saved history."
+          "Open Health → Profile → Apps → Tiny Plates. iOS may limit what this app can see, even while connected. Missing results never erase saved history."
         )
       }
     }.liftForm().navigationTitle("Access & Privacy")
@@ -568,7 +568,7 @@ struct HealthMetrics: View {
           Button("Cancel", role: .cancel) {}
         } message: {
           Text(
-            "Only this recording is affected. Grayed Lift will skip it on future imports. The original stays in Apple Health."
+            "Only this recording is affected. Tiny Plates will skip it on future imports. The original stays in Apple Health."
           )
         }
       } header: {
@@ -843,7 +843,7 @@ private struct ReviewEditor: View {
         Text(
           (partner == nil ? "" : choice == .only ? "B · " : "A · ")
             + description(choice == .only ? partner ?? entry : entry)
-            + " will be hidden in Grayed Lift."
+            + " will be hidden in Tiny Plates."
         ).font(.footnote)
       }
     }
@@ -876,7 +876,7 @@ private struct ReviewEditor: View {
               VStack(alignment: .leading) {
                 Text(label(option)).font(.body.weight(.medium))
                 if option == .watchOnly {
-                  Text(stats(entry) + " · Hide the original in Grayed Lift.").font(.caption)
+                  Text(stats(entry) + " · Hide the original in Tiny Plates.").font(.caption)
                     .foregroundStyle(.secondary)
                 }
                 if case .combine = option {

@@ -4,7 +4,7 @@ import SwiftUI
 struct GrayedLiftWatchApp: App {
     var body: some Scene {
         WindowGroup {
-            Text("Grayed Lift")
+            Text("Tiny Plates")
         }
     }
 }

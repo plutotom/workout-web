@@ -45,7 +45,7 @@ public struct DeviceBackup: Decodable, Sendable {
         case invalid, tooLarge
         public var errorDescription: String? {
             switch self {
-            case .invalid: "Choose a valid Grayed Lift account backup (.json) from this app or the old app."
+            case .invalid: "Choose a valid Tiny Plates or Grayed Lift backup (.json)."
             case .tooLarge: "This backup exceeds the 64 MB import limit."
             }
         }
