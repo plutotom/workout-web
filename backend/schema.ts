@@ -2,6 +2,7 @@ import { defineSchema } from "convex/server";
 
 import { exerciseTables } from "./schemas/exercises";
 import { iosSyncTables } from "./schemas/iosSync";
+import { nativeSyncTables } from "./schemas/nativeSync";
 import { mcpTables } from "./schemas/mcp";
 import { placeTables } from "./schemas/places";
 import { shareTables } from "./schemas/portable";
@@ -18,6 +19,7 @@ export default defineSchema({
   ...templateTables,
   ...workoutTables,
   ...iosSyncTables,
+  ...nativeSyncTables,
   ...shareTables,
   ...mcpTables,
   ...securityTables,

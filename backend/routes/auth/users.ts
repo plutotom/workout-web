@@ -1,3 +1,4 @@
+import { getLegacyIdentity } from "../../lib/auth_issuers";
 import { v } from "convex/values";
 
 import { internal } from "../../_generated/api";
@@ -18,7 +19,7 @@ import {
 export const current = query({
   args: {},
   handler: async (ctx) => {
-    const identity = await ctx.auth.getUserIdentity();
+    const identity = await getLegacyIdentity(ctx.auth);
     if (!identity) return null;
 
     return await ctx.db
@@ -55,7 +56,7 @@ export const entitlement = query({
     }),
   ),
   handler: async (ctx) => {
-    const identity = await ctx.auth.getUserIdentity();
+    const identity = await getLegacyIdentity(ctx.auth);
     if (!identity) return null;
 
     const user = await ctx.db
@@ -119,7 +120,7 @@ export const getOrCreate = action({
   args: {},
   returns: v.id("users"),
   handler: async (ctx): Promise<Id<"users">> => {
-    const identity = await ctx.auth.getUserIdentity();
+    const identity = await getLegacyIdentity(ctx.auth);
     if (!identity) throw new Error("Not authenticated");
 
     const now = Date.now();
@@ -195,7 +196,7 @@ export const resetOnboardingForTesting = mutation({
 export const setUnit = mutation({
   args: { unit: unitValidator },
   handler: async (ctx, { unit }) => {
-    const identity = await ctx.auth.getUserIdentity();
+    const identity = await getLegacyIdentity(ctx.auth);
     if (!identity) throw new Error("Not authenticated");
 
     const user = await ctx.db
@@ -212,7 +213,7 @@ export const setUnit = mutation({
 export const setActiveWorkoutMode = mutation({
   args: { mode: activeWorkoutModeValidator },
   handler: async (ctx, { mode }) => {
-    const identity = await ctx.auth.getUserIdentity();
+    const identity = await getLegacyIdentity(ctx.auth);
     if (!identity) throw new Error("Not authenticated");
 
     const user = await ctx.db
@@ -229,7 +230,7 @@ export const setActiveWorkoutMode = mutation({
 export const setRestTimerEnabled = mutation({
   args: { enabled: v.boolean() },
   handler: async (ctx, { enabled }) => {
-    const identity = await ctx.auth.getUserIdentity();
+    const identity = await getLegacyIdentity(ctx.auth);
     if (!identity) throw new Error("Not authenticated");
 
     const user = await ctx.db
@@ -246,7 +247,7 @@ export const setRestTimerEnabled = mutation({
 export const setBar = mutation({
   args: { unit: unitValidator, barWeight: v.number() },
   handler: async (ctx, { unit, barWeight }) => {
-    const identity = await ctx.auth.getUserIdentity();
+    const identity = await getLegacyIdentity(ctx.auth);
     if (!identity) throw new Error("Not authenticated");
 
     const user = await ctx.db
