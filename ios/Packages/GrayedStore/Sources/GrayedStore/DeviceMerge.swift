@@ -30,8 +30,8 @@ public struct DeviceMerge: Equatable, Sendable {
     public var hasAdditions: Bool { workoutCount + templateCount + exerciseCount + placeCount + machineCount > 0 }
     public var isEmpty: Bool { !hasAdditions && matches.isEmpty }
 
-    private let workouts: [WorkoutAggregate]
-    private let templates: [TemplateAggregate]
+    public let workouts: [WorkoutAggregate]
+    public let templates: [TemplateAggregate]
     private let exercises: [Exercise]
     private let places: [Place]
     private let machines: [Machine]
