@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>NSHealthUpdateUsageDescription</key>
+    <string>Tiny Plates only reads Apple Health data to match workouts. It does not add or change records in Apple Health.</string>
     <key>NSHealthShareUsageDescription</key>
     <string>Read recorded workouts, routes and heart rate to show activities and match your lifting sessions on this device.</string>
 	<key>CFBundleDevelopmentRegion</key>
