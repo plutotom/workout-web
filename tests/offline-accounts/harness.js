@@ -270,7 +270,7 @@ export class PhoneScenario {
   as(subject) {
     return this.cloud.withIdentity({
       subject,
-      issuer: "https://auth.example.invalid",
+      issuer: "https://api.workos.com/",
     });
   }
 

@@ -1,6 +1,10 @@
+import type { AuthConfig } from "convex/server";
+
+import { clerkIssuer, pilotAccounts } from "./lib/auth_issuers";
+
 const clientId = process.env.WORKOS_CLIENT_ID;
 
-const authConfig = {
+const authConfig: AuthConfig = {
   providers: [
     {
       type: "customJwt" as const,
@@ -17,5 +21,10 @@ const authConfig = {
     },
   ],
 };
+
+const nativeIssuer = clerkIssuer();
+if (nativeIssuer && pilotAccounts()) {
+  authConfig.providers.push({ domain: nativeIssuer, applicationID: "convex" });
+}
 
 export default authConfig;

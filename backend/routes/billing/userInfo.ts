@@ -1,3 +1,4 @@
+import { getLegacyIdentity } from "../../lib/auth_issuers";
 import { v } from "convex/values";
 
 import { query } from "../../_generated/server";
@@ -13,7 +14,7 @@ export const get = query({
     }),
   ),
   handler: async (ctx) => {
-    const identity = await ctx.auth.getUserIdentity();
+    const identity = await getLegacyIdentity(ctx.auth);
     if (!identity) return null;
     const user = await ctx.db
       .query("users")

@@ -6,7 +6,13 @@ import {
 } from "./lib/polar_api_version";
 import { polar, syncUserPlanFromPolarEvent } from "./routes/billing/polar";
 
+import { bootstrap, pull, push } from "./routes/sync/http";
+
 const http = httpRouter();
+
+http.route({ path: "/sync/bootstrap", method: "POST", handler: bootstrap });
+http.route({ path: "/sync/push", method: "POST", handler: push });
+http.route({ path: "/sync/pull", method: "GET", handler: pull });
 
 polar.registerRoutes(http, {
   path: "/polar/events",
