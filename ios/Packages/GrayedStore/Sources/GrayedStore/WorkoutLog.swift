@@ -11,6 +11,7 @@ public enum WorkoutCommandError: Error, Equatable, LocalizedError {
     case resumeUnavailable
     case alreadyActive
     case noLoggedSets
+    case templateDeleted
     case invalidSet
 
     public var errorDescription: String? {
@@ -23,7 +24,8 @@ public enum WorkoutCommandError: Error, Equatable, LocalizedError {
         case .resumeUnavailable: "You can resume a workout for one hour after finishing it."
         case .alreadyActive: "Finish or discard the workout in progress first."
         case .noLoggedSets: "Log at least one set first."
-        case .invalidSet: "Enter a weight and at least one rep."
+        case .templateDeleted: "This template has already been deleted."
+        case .invalidSet: "Check the weight and enter valid reps or seconds."
         }
     }
 }
@@ -120,6 +122,32 @@ extension GrayedStore {
         }
     }
 
+    private static func mode(for id: String, owner: String, in db: Database) throws -> TrackingMode {
+        try SettingsRecord.fetchOne(db, key: owner)?.toModel().mode(for: id) ?? .defaultMode(for: id)
+    }
+
+    public func changeTracking(_ mode: TrackingMode, exerciseId: String, workoutId: String,
+                               ownerId: String, now: Int64 = GrayedStore.nowMilliseconds()) throws -> WorkoutAggregate {
+        try mutateActive(workoutId: workoutId, ownerId: ownerId, accountId: ownerId, now: now) { workout, db in
+            guard let index = workout.exercises.firstIndex(where: { $0.exercise.id == exerciseId }) else {
+                throw WorkoutCommandError.notFound
+            }
+            var row = workout.exercises[index]
+            guard row.exercise.mode != mode else { return }
+            guard !row.sets.contains(where: \.isCompleted) else { throw WorkoutCommandError.invalidSet }
+            row.exercise.trackingMode = mode
+            row.exercise.updatedAt = now
+            for i in row.sets.indices {
+                row.sets[i].reps = mode == .reps ? 0 : nil
+                row.sets[i].durationSeconds = nil
+                row.sets[i].templateSlot = nil
+                row.sets[i].updatedAt = now
+            }
+            workout.exercises[index] = row
+            try Self.remember([row.exercise.exerciseId: mode], owner: ownerId, now: now, in: db)
+        }
+    }
+
     public func addExercise(
         workoutId: String,
         ownerId: String,
@@ -128,19 +156,20 @@ extension GrayedStore {
         accountId: String,
         now: Int64 = GrayedStore.nowMilliseconds()
     ) throws -> WorkoutAggregate {
-        try mutateActive(workoutId: workoutId, ownerId: ownerId, accountId: accountId, now: now) { aggregate, _ in
+        try mutateActive(workoutId: workoutId, ownerId: ownerId, accountId: accountId, now: now) { aggregate, db in
+            let mode = try Self.mode(for: exerciseId, owner: ownerId, in: db)
             let exercise = WorkoutExercise(
                 id: UUID().uuidString,
                 ownerId: ownerId,
                 workoutId: workoutId,
                 position: aggregate.exercises.count,
                 exerciseId: exerciseId,
-                createdAt: now,
+                trackingMode: mode, createdAt: now,
                 updatedAt: now
             )
             let sets = initialSetUnit.map { unit in
                 [WorkoutSet(id: UUID().uuidString, ownerId: ownerId, workoutExerciseId: exercise.id,
-                            position: 0, weight: .zero(unit), reps: 0, createdAt: now, updatedAt: now)]
+                            position: 0, weight: .zero(unit), reps: mode == .time ? nil : 0, createdAt: now, updatedAt: now)]
             } ?? []
             aggregate.exercises.append(WorkoutExerciseAggregate(exercise: exercise, sets: sets))
         }
@@ -161,7 +190,7 @@ extension GrayedStore {
     public func replaceExercise(_ id: String, in workoutId: String, with exerciseId: String,
                                 unit: WeightUnit, ownerId: String, accountId: String,
                                 now: Int64 = GrayedStore.nowMilliseconds()) throws -> WorkoutAggregate {
-        try mutateActive(workoutId: workoutId, ownerId: ownerId, accountId: accountId, now: now) { workout, _ in
+        try mutateActive(workoutId: workoutId, ownerId: ownerId, accountId: accountId, now: now) { workout, db in
             guard let index = workout.exercises.firstIndex(where: { $0.exercise.id == id }),
                   workout.exercises[index].exercise.exerciseId != exerciseId else { throw WorkoutCommandError.notFound }
             var original = workout.exercises.remove(at: index)
@@ -172,11 +201,12 @@ extension GrayedStore {
                 workout.exercises.insert(original, at: index)
             }
             // A different lift must not inherit a machine, template slot or prescribed load.
+            let mode = try Self.mode(for: exerciseId, owner: ownerId, in: db)
             let lift = WorkoutExercise(id: UUID().uuidString, ownerId: ownerId, workoutId: workoutId,
-                position: index, exerciseId: exerciseId, createdAt: now, updatedAt: now)
+                position: index, exerciseId: exerciseId, trackingMode: mode, createdAt: now, updatedAt: now)
             let sets = (0..<max(1, pending.count)).map { position in
                 WorkoutSet(id: UUID().uuidString, ownerId: ownerId, workoutExerciseId: lift.id,
-                    position: position, weight: .zero(unit), reps: 0, createdAt: now, updatedAt: now)
+                    position: position, weight: .zero(unit), reps: mode == .time ? nil : 0, createdAt: now, updatedAt: now)
             }
             workout.exercises.insert(WorkoutExerciseAggregate(exercise: lift, sets: sets), at: index)
             Self.renumber(&workout, now: now)
@@ -203,7 +233,8 @@ extension GrayedStore {
             let previous = sets.last(where: \.isCompleted)
             let row = WorkoutSet(id: UUID().uuidString, ownerId: ownerId, workoutExerciseId: workoutExerciseId,
                                  position: sets.count, weight: previous?.weight ?? .zero(unit),
-                                 reps: previous?.reps ?? 0, plates: previous?.plates, createdAt: now, updatedAt: now)
+                                 reps: aggregate.exercises[index].exercise.mode == .time ? nil : previous?.reps ?? 0,
+                                 plates: previous?.plates, durationSeconds: previous?.durationSeconds, createdAt: now, updatedAt: now)
             aggregate.exercises[index].sets.append(row)
         }
     }
@@ -232,17 +263,22 @@ extension GrayedStore {
         workoutExerciseId: String,
         setId: String? = nil,
         weight: Weight,
-        reps: Int,
+        reps: Int? = nil, durationSeconds: Int? = nil,
         plates: StoredPlateComposition? = nil,
         accountId: String,
         now: Int64 = GrayedStore.nowMilliseconds()
     ) throws -> WorkoutAggregate {
-        guard weight.hundredths >= 0, weight.hundredths <= WeightInput.maximumHundredths, reps > 0, reps <= 999 else {
+        guard weight.hundredths >= 0, weight.hundredths <= WeightInput.maximumHundredths else {
             throw WorkoutCommandError.invalidSet
         }
         return try mutateActive(workoutId: workoutId, ownerId: ownerId, accountId: accountId, now: now) { aggregate, _ in
             guard let index = aggregate.exercises.firstIndex(where: { $0.exercise.id == workoutExerciseId }) else {
                 throw WorkoutCommandError.notFound
+            }
+            let mode = aggregate.exercises[index].exercise.mode
+            guard mode.range.contains(durationSeconds ?? reps ?? 0),
+                  mode == .time ? reps == nil : durationSeconds == nil else {
+                throw WorkoutCommandError.invalidSet
             }
             let pending = aggregate.exercises[index].sets.firstIndex { row in
                 if let setId { return row.id == setId }
@@ -254,6 +290,7 @@ extension GrayedStore {
                 set.weight = weight
                 set.plates = plates?.matches(weight) == true ? plates : nil
                 set.reps = reps
+                set.durationSeconds = durationSeconds
                 set.completedAt = set.completedAt ?? now
                 set.updatedAt = now
                 aggregate.exercises[index].sets[pending] = set
@@ -268,7 +305,7 @@ extension GrayedStore {
                 reps: reps,
                 plates: plates,
                 completedAt: now,
-                createdAt: now,
+                durationSeconds: durationSeconds, createdAt: now,
                 updatedAt: now
             )
             aggregate.exercises[index].sets.append(set)
@@ -394,7 +431,7 @@ extension GrayedStore {
         now: Int64 = GrayedStore.nowMilliseconds()
     ) throws -> WorkoutAggregate {
         let logged = edited.exercises.contains { exercise in
-            exercise.sets.contains { $0.completedAt != nil && $0.deletedAt == nil && $0.reps > 0 }
+            exercise.sets.contains { $0.completedAt != nil && $0.deletedAt == nil && $0.matches(exercise.exercise.mode) }
         }
         guard logged else { throw WorkoutCommandError.noLoggedSets }
         return try database.writer.write { db in
@@ -547,12 +584,12 @@ extension GrayedStore {
             let exercise = WorkoutExercise(id: UUID().uuidString, ownerId: ownerId, workoutId: workout.id,
                 position: index, exerciseId: row.exerciseId,
                 machineId: try presetMachine(for: row, workout: workout, in: db),
-                templateExerciseId: row.id, createdAt: now, updatedAt: now)
+                templateExerciseId: row.id, trackingMode: row.mode, createdAt: now, updatedAt: now)
             let sets = row.resolvedTargets.enumerated().map { position, target in
                 WorkoutSet(id: UUID().uuidString, ownerId: ownerId, workoutExerciseId: exercise.id,
-                    position: position, weight: target.weight ?? .zero(unit), reps: target.reps ?? 0,
+                    position: position, weight: target.weight ?? .zero(unit), reps: row.mode == .time ? nil : target.reps ?? 0,
                     templateSlot: TemplateSlot(position: position, target: target),
-                    createdAt: now, updatedAt: now)
+                    durationSeconds: target.durationSeconds, createdAt: now, updatedAt: now)
             }
             return WorkoutExerciseAggregate(exercise: exercise, sets: sets)
         }
@@ -594,6 +631,19 @@ extension GrayedStore {
             template.exercises[index] = row
             template.template.updatedAt = now
             _ = try Self.commitTemplate(template, accountId: ownerId, createdAt: now, in: db)
+        }
+    }
+
+    public func deleteTemplate(id: String, ownerId: String, now: Int64 = GrayedStore.nowMilliseconds()) throws {
+        try database.writer.write { db in
+            guard let record = try TemplateRecord.fetchOne(db, key: id) else { throw WorkoutCommandError.notFound }
+            guard record.ownerId == ownerId else { throw WorkoutCommandError.wrongOwner }
+            guard record.deletedAt == nil else { return }
+            var aggregate = try Self.hydrateTemplateAggregate(record, in: db)
+            let timestamp = max(now, aggregate.template.updatedAt + 1)
+            aggregate.template.deletedAt = timestamp
+            aggregate.template.updatedAt = timestamp
+            _ = try Self.commitTemplate(aggregate, accountId: ownerId, createdAt: timestamp, in: db)
         }
     }
 

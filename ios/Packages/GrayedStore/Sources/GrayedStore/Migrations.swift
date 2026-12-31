@@ -214,6 +214,26 @@ public enum Migrations {
         migrator.registerMigration("v8_set_plates") { db in
             try db.alter(table: "workout_set") { $0.add(column: "plates", .text) }
         }
+        migrator.registerMigration("v9_tracking_mode") { db in
+            try db.execute(sql: """
+                ALTER TABLE workout_exercise ADD COLUMN trackingMode TEXT;
+                ALTER TABLE template_exercise ADD COLUMN trackingMode TEXT;
+                ALTER TABLE settings ADD COLUMN trackingOverrides TEXT;
+                CREATE TABLE workout_set_v9 (
+                    id TEXT PRIMARY KEY NOT NULL, ownerId TEXT NOT NULL,
+                    workoutExerciseId TEXT NOT NULL REFERENCES workout_exercise(id) ON DELETE CASCADE,
+                    position INTEGER NOT NULL, weight INTEGER NOT NULL, unit TEXT NOT NULL,
+                    reps INTEGER, completedAt INTEGER, createdAt INTEGER NOT NULL, updatedAt INTEGER NOT NULL,
+                    deletedAt INTEGER, templateSlot TEXT, plates TEXT, durationSeconds INTEGER,
+                    CHECK (reps IS NULL OR durationSeconds IS NULL)
+                );
+                INSERT INTO workout_set_v9 SELECT id, ownerId, workoutExerciseId, position, weight, unit,
+                    reps, completedAt, createdAt, updatedAt, deletedAt, templateSlot, plates, NULL FROM workout_set;
+                DROP TABLE workout_set;
+                ALTER TABLE workout_set_v9 RENAME TO workout_set;
+                CREATE INDEX idx_workout_set_exercise ON workout_set(workoutExerciseId, position);
+                """)
+        }
         return migrator
     }
 }

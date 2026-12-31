@@ -64,8 +64,7 @@ final class HealthImport {
     if commit(next) { self.receipt = nil }
   }
   func title(_ row: WorkoutAggregate) -> String {
-    row.workout.details?.title ?? app?.templates.first { $0.template.id == row.workout.templateId }?
-      .template.name ?? "Quick Start"
+    row.workout.details?.title ?? app?.templateName(for: row.workout.templateId) ?? "Quick Start"
   }
   private func notify(_ entry: HealthEntry) {
     guard !entry.automaticActivityMatch, state.notify, state.automatic,

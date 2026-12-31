@@ -25,6 +25,8 @@ struct WorkoutsView: View {
         }
     }
 
+    @State private var templateSearch = ""
+    @State private var deletingTemplate: Template?
     @State private var editor: Editor?
     @State private var requestedTemplate: String?
     @State private var confirmReplace = false
@@ -190,9 +192,7 @@ struct WorkoutsView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(row.workout.details?.title ?? container.templates.first {
-                                    $0.template.id == row.workout.templateId
-                                }?.template.name ?? "Quick Start").font(.headline)
+                                Text(row.workout.details?.title ?? container.templateName(for: row.workout.templateId) ?? "Quick Start").font(.headline)
                                 let minutes = (now - end) / 60_000
                                 Text(minutes == 0 ? "Finished just now" : "Finished \(minutes) min ago")
                                     .font(.subheadline).foregroundStyle(LiftStyle.muted)
@@ -223,7 +223,7 @@ struct WorkoutsView: View {
 
     private func resumePanel(_ active: WorkoutAggregate) -> some View {
         let start = Date(timeIntervalSince1970: Double(active.workout.startedAt) / 1000)
-        let title = active.workout.details?.title ?? container.templates.first { $0.template.id == active.workout.templateId }?.template.name
+        let title = active.workout.details?.title ?? container.templateName(for: active.workout.templateId)
         let next = active.exercises.first { $0.sets.contains { !$0.isCompleted } }
         let logged = active.exercises.reduce(0) { $0 + $1.sets.filter(\.isCompleted).count }
         return VStack(alignment: .leading, spacing: 10) {
@@ -268,27 +268,70 @@ struct WorkoutsView: View {
     }
 
     private var templates: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 12) {
+        let query = templateSearch.trimmingCharacters(in: .whitespacesAndNewlines)
+        let matches = container.templates.filter { item in
+            query.isEmpty || item.template.name.localizedStandardContains(query)
+                || item.exercises.contains { row in
+                    row.deletedAt == nil && container.name(for: row.exerciseId).localizedStandardContains(query)
+                }
+        }
+        return List {
+            VStack(alignment: .leading, spacing: 12) {
                 LiftHeading("Templates")
-                newTemplateButton
-                ForEach(container.templates, id: \.template.id) { item in
-                    HStack(spacing: 4) {
-                        templateButton(item, inLibrary: true)
-                        Button {
-                            editor = .edit(item)
-                        } label: {
-                            Image(systemName: "pencil").frame(width: 44, height: 44)
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(LiftStyle.muted)
+                    TextField("Search templates or exercises", text: $templateSearch)
+                        .autocorrectionDisabled()
+                        .submitLabel(.search)
+                    if !templateSearch.isEmpty {
+                        Button { templateSearch = "" } label: {
+                            Image(systemName: "xmark.circle.fill").frame(width: 44, height: 44)
                         }
-                        .accessibilityLabel("Edit \(item.template.name)")
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Clear search")
                     }
-                    .padding(.trailing, 8)
-                    .liftCard()
+                }
+                .padding(.leading, 14)
+                .frame(minHeight: 46)
+                .liftCard()
+                newTemplateButton
+            }
+            .listRowInsets(EdgeInsets(top: 18, leading: 18, bottom: 6, trailing: 18))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+
+            if matches.isEmpty && !query.isEmpty {
+                ContentUnavailableView.search(text: query)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            }
+            ForEach(matches, id: \.template.id) { item in
+                HStack(spacing: 4) {
+                    templateButton(item, inLibrary: true)
+                    Button { editor = .edit(item) } label: {
+                        Image(systemName: "pencil").frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Edit \(item.template.name)")
+                }
+                .padding(.trailing, 8)
+                .liftCard()
+                .listRowInsets(EdgeInsets(top: 6, leading: 18, bottom: 6, trailing: 18))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    // A destructive swipe removes the row before confirmation.
+                    Button("Delete", systemImage: "trash") {
+                        deletingTemplate = item.template
+                    }
+                    .tint(.red)
                 }
             }
-            .padding(18)
         }
-        .background(LiftStyle.canvas)
+        .listStyle(.plain)
+        .scrollDismissesKeyboard(.interactively)
+        .liftForm()
+        .modifier(TemplateDeletion(selection: $deletingTemplate))
     }
 
     private var newTemplateButton: some View {
@@ -367,7 +410,7 @@ struct WorkoutsView: View {
     private func historyLink(_ workout: WorkoutAggregate) -> some View {
         NavigationLink(value: WorkoutRoute.detail(workout.workout.id)) {
             let date = Date(timeIntervalSince1970: Double(workout.workout.startedAt) / 1000)
-            let title = workout.workout.details?.title ?? container.templates.first { $0.template.id == workout.workout.templateId }?.template.name
+            let title = workout.workout.details?.title ?? container.templateName(for: workout.workout.templateId)
             HStack(spacing: 14) {
                 VStack(spacing: 0) {
                     Text(date, format: .dateTime.month(.abbreviated))

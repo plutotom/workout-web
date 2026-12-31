@@ -119,6 +119,7 @@ public final class GrayedStore: Sendable {
     public func saveTemplateAggregate(
         _ aggregate: TemplateAggregate,
         accountId: String,
+        trackingChanges: [String: TrackingMode] = [:],
         opId: String = UUID().uuidString,
         baseVersion: Int? = nil,
         createdAt: Int64 = GrayedStore.nowMilliseconds()
@@ -126,6 +127,7 @@ public final class GrayedStore: Sendable {
         try saveTemplateAggregate(
             aggregate,
             accountId: accountId,
+            trackingChanges: trackingChanges,
             opId: opId,
             baseVersion: baseVersion,
             createdAt: createdAt,
@@ -137,13 +139,19 @@ public final class GrayedStore: Sendable {
     func saveTemplateAggregate(
         _ aggregate: TemplateAggregate,
         accountId: String,
+        trackingChanges: [String: TrackingMode] = [:],
         opId: String = UUID().uuidString,
         baseVersion: Int? = nil,
         createdAt: Int64 = GrayedStore.nowMilliseconds(),
         beforeOutboxCommit: ((Database) throws -> Void)?
     ) throws -> OutboxEntry {
         try database.writer.write { db in
-            try Self.commitTemplate(aggregate, accountId: accountId, opId: opId, baseVersion: baseVersion,
+            if aggregate.template.deletedAt == nil,
+               try TemplateRecord.fetchOne(db, key: aggregate.template.id)?.deletedAt != nil {
+                throw WorkoutCommandError.templateDeleted
+            }
+            try Self.remember(trackingChanges, owner: accountId, now: createdAt, in: db)
+            return try Self.commitTemplate(aggregate, accountId: accountId, opId: opId, baseVersion: baseVersion,
                                     createdAt: createdAt, beforeOutboxCommit: beforeOutboxCommit, in: db)
         }
     }
@@ -372,27 +380,46 @@ public final class GrayedStore: Sendable {
         createdAt: Int64 = GrayedStore.nowMilliseconds()
     ) throws -> OutboxEntry {
         try database.writer.write { db in
-            guard settings.ownerId == accountId else { throw WorkoutCommandError.wrongOwner }
-            let existingVersion = try Int.fetchOne(
-                db,
-                sql: "SELECT serverVersion FROM settings WHERE ownerId = ?",
-                arguments: [settings.ownerId]
-            ) ?? 0
-            let record = SettingsRecord(from: settings, serverVersion: existingVersion)
-            try record.save(db)
-
-            let entry = OutboxEntry(
-                opId: opId,
-                accountId: accountId,
-                aggregateType: .settings,
-                aggregateId: settings.ownerId,
-                payload: try Self.encodeJSON(settings),
-                baseVersion: baseVersion ?? existingVersion,
-                createdAt: createdAt
-            )
-            try entry.insert(db)
-            return entry
+            try Self.commitSettings(settings, accountId: accountId, opId: opId, baseVersion: baseVersion,
+                                    createdAt: createdAt, in: db)
         }
+    }
+
+    static func remember(_ changes: [String: TrackingMode], owner: String, now: Int64, in db: Database) throws {
+        guard !changes.isEmpty else { return }
+        var settings = try SettingsRecord.fetchOne(db, key: owner)?.toModel()
+            ?? UserSettings(ownerId: owner, createdAt: now, updatedAt: now)
+        var overrides = settings.trackingOverrides ?? [:]
+        overrides.merge(changes) { _, new in new }
+        guard overrides != settings.trackingOverrides else { return }
+        settings.trackingOverrides = overrides
+        settings.updatedAt = max(now, settings.updatedAt + 1)
+        _ = try commitSettings(settings, accountId: owner, opId: UUID().uuidString,
+                               baseVersion: nil, createdAt: now, in: db)
+    }
+
+    private static func commitSettings(_ settings: UserSettings, accountId: String, opId: String,
+                                       baseVersion: Int?, createdAt: Int64, in db: Database) throws -> OutboxEntry {
+        guard settings.ownerId == accountId else { throw WorkoutCommandError.wrongOwner }
+        let existingVersion = try Int.fetchOne(
+            db,
+            sql: "SELECT serverVersion FROM settings WHERE ownerId = ?",
+            arguments: [settings.ownerId]
+        ) ?? 0
+        let record = SettingsRecord(from: settings, serverVersion: existingVersion)
+        try record.save(db)
+
+        let entry = OutboxEntry(
+            opId: opId,
+            accountId: accountId,
+            aggregateType: .settings,
+            aggregateId: settings.ownerId,
+            payload: try Self.encodeJSON(settings),
+            baseVersion: baseVersion ?? existingVersion,
+            createdAt: createdAt
+        )
+        try entry.insert(db)
+        return entry
     }
 
     public func fetchSettings(ownerId: String) throws -> UserSettings? {
@@ -478,6 +505,14 @@ public final class GrayedStore: Sendable {
             guard exAgg.exercise.workoutId == aggregate.workout.id else {
                 throw StoreError.invalidAggregate("workout_exercise.workoutId mismatch")
             }
+            // Historical payloads predate the input limits. Keep their original
+            // counts readable without permitting seconds on legacy rep rows.
+            guard exAgg.sets.allSatisfy({ set in
+                if exAgg.exercise.trackingMode == nil { return set.reps != nil && set.durationSeconds == nil }
+                return set.matches(exAgg.exercise.mode)
+            }) else {
+                throw WorkoutCommandError.invalidSet
+            }
             try WorkoutExerciseRecord(from: exAgg.exercise).insert(db)
             for set in exAgg.sets {
                 guard set.workoutExerciseId == exAgg.exercise.id else {
@@ -500,6 +535,11 @@ public final class GrayedStore: Sendable {
             guard ex.templateId == aggregate.template.id else {
                 throw StoreError.invalidAggregate("template_exercise.templateId mismatch")
             }
+            guard ex.mode == .reps || ex.targetReps == nil,
+                  (ex.setTargets ?? []).allSatisfy({ target in
+                      ex.mode == .time ? target.reps == nil && (target.durationSeconds.map(ex.mode.range.contains) ?? true)
+                                       : target.durationSeconds == nil
+                  }) else { throw WorkoutCommandError.invalidSet }
             try TemplateExerciseRecord(from: ex).insert(db)
         }
     }

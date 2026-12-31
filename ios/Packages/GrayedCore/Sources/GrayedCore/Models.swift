@@ -170,6 +170,7 @@ public struct TemplateExercise: Codable, Sendable, Equatable, Hashable, Identifi
     public var machineByPlace: [String: String]?
     public var presetWeight: Weight?
     public var stickyNote: String?
+    public var trackingMode: TrackingMode?
     public var createdAt: Int64
     public var updatedAt: Int64
     public var deletedAt: Int64?
@@ -186,6 +187,7 @@ public struct TemplateExercise: Codable, Sendable, Equatable, Hashable, Identifi
         machineByPlace: [String: String]? = nil,
         presetWeight: Weight? = nil,
         stickyNote: String? = nil,
+        trackingMode: TrackingMode? = nil,
         createdAt: Int64,
         updatedAt: Int64,
         deletedAt: Int64? = nil
@@ -201,6 +203,7 @@ public struct TemplateExercise: Codable, Sendable, Equatable, Hashable, Identifi
         self.machineByPlace = machineByPlace
         self.presetWeight = presetWeight
         self.stickyNote = stickyNote
+        self.trackingMode = trackingMode
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.deletedAt = deletedAt
@@ -280,6 +283,7 @@ public struct WorkoutExercise: Codable, Sendable, Equatable, Hashable, Identifia
     public var exerciseId: String
     public var machineId: String?
     public var templateExerciseId: String?
+    public var trackingMode: TrackingMode?
     public var createdAt: Int64
     public var updatedAt: Int64
     public var deletedAt: Int64?
@@ -292,6 +296,7 @@ public struct WorkoutExercise: Codable, Sendable, Equatable, Hashable, Identifia
         exerciseId: String,
         machineId: String? = nil,
         templateExerciseId: String? = nil,
+        trackingMode: TrackingMode? = nil,
         createdAt: Int64,
         updatedAt: Int64,
         deletedAt: Int64? = nil
@@ -303,6 +308,7 @@ public struct WorkoutExercise: Codable, Sendable, Equatable, Hashable, Identifia
         self.exerciseId = exerciseId
         self.machineId = machineId
         self.templateExerciseId = templateExerciseId
+        self.trackingMode = trackingMode
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.deletedAt = deletedAt
@@ -317,10 +323,11 @@ public struct WorkoutSet: Codable, Sendable, Equatable, Hashable, Identifiable {
     public var weight: Weight {
         didSet { if weight != oldValue { plates = nil } }
     }
-    public var reps: Int
+    public var reps: Int?
     public var plates: StoredPlateComposition?
     public var templateSlot: TemplateSlot?
     public var completedAt: Int64?
+    public var durationSeconds: Int?
     public var createdAt: Int64
     public var updatedAt: Int64
     public var deletedAt: Int64?
@@ -331,10 +338,11 @@ public struct WorkoutSet: Codable, Sendable, Equatable, Hashable, Identifiable {
         workoutExerciseId: String,
         position: Int,
         weight: Weight,
-        reps: Int,
+        reps: Int?,
         plates: StoredPlateComposition? = nil,
         templateSlot: TemplateSlot? = nil,
         completedAt: Int64? = nil,
+        durationSeconds: Int? = nil,
         createdAt: Int64,
         updatedAt: Int64,
         deletedAt: Int64? = nil
@@ -348,6 +356,7 @@ public struct WorkoutSet: Codable, Sendable, Equatable, Hashable, Identifiable {
         self.plates = plates?.matches(weight) == true ? plates : nil
         self.templateSlot = templateSlot
         self.completedAt = completedAt
+        self.durationSeconds = durationSeconds
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.deletedAt = deletedAt
@@ -364,6 +373,7 @@ public struct UserSettings: Codable, Sendable, Equatable, Hashable {
     public var barWeight: Weight
     public var weeklyGoal: Int
     public var preferredView: PreferredView
+    public var trackingOverrides: [String: TrackingMode]?
     public var createdAt: Int64
     public var updatedAt: Int64
     public var deletedAt: Int64?
@@ -374,6 +384,7 @@ public struct UserSettings: Codable, Sendable, Equatable, Hashable {
         barWeight: Weight = Weight(hundredths: 4500, unit: .lb),
         weeklyGoal: Int = 3,
         preferredView: PreferredView = .list,
+        trackingOverrides: [String: TrackingMode]? = nil,
         createdAt: Int64,
         updatedAt: Int64,
         deletedAt: Int64? = nil
@@ -383,6 +394,7 @@ public struct UserSettings: Codable, Sendable, Equatable, Hashable {
         self.barWeight = barWeight
         self.weeklyGoal = weeklyGoal
         self.preferredView = preferredView
+        self.trackingOverrides = trackingOverrides
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.deletedAt = deletedAt

@@ -41,6 +41,12 @@ final class AppContainer {
     private(set) var places: [Place] = []
     private(set) var machines: [Machine] = []
     private(set) var legacyMachineLifts: [String: Set<String>] = [:]
+    private var templateNames: [String: String] = [:]
+
+    func templateName(for id: String?) -> String? {
+        id.flatMap { templateNames[$0] }
+    }
+
     private(set) var templates: [TemplateAggregate] = []
     private(set) var settings: UserSettings
 
@@ -143,9 +149,20 @@ final class AppContainer {
         places = (try? store.fetchPlaces(ownerId: ownerId)) ?? []
         machines = (try? store.fetchMachines(ownerId: ownerId)) ?? []
         legacyMachineLifts = (try? store.legacyMachineLifts(ownerId: ownerId)) ?? [:]
-        templates = (try? store.fetchTemplates(ownerId: ownerId)) ?? []
+        // Keep titles available for sessions whose source template has been deleted.
+        let allTemplates = (try? store.fetchTemplates(ownerId: ownerId, includeDeleted: true)) ?? []
+        templateNames = Dictionary(uniqueKeysWithValues: allTemplates.map { ($0.template.id, $0.template.name) })
+        templates = allTemplates.filter { $0.template.deletedAt == nil }
+        let previous = activeWorkout
         activeWorkout = try? store.fetchActiveWorkout(ownerId: ownerId)
         if !activeSetDrafts.isEmpty {
+            // A pull can change the mode while a numeric draft is on screen.
+            for row in activeWorkout?.exercises ?? [] {
+                if let old = previous?.exercises.first(where: { $0.exercise.id == row.exercise.id }),
+                   old.exercise.mode != row.exercise.mode {
+                    for set in row.sets { activeSetDrafts[set.id]?.reps = "" }
+                }
+            }
             let pending = Set(activeWorkout?.exercises.flatMap { $0.sets.filter { !$0.isCompleted }.map(\.id) } ?? [])
             activeSetDrafts = activeSetDrafts.filter { pending.contains($0.key) }
         }
@@ -207,6 +224,9 @@ final class AppContainer {
             unit: settings.defaultUnit, ownerId: ownerId, accountId: ownerId)
         for (old, new) in zip(pending, result.exercises[exercise.position].sets) {
             activeSetDrafts[new.id] = activeSetDrafts[old.id]
+            if exercise.mode != result.exercises[exercise.position].exercise.mode {
+                activeSetDrafts[new.id]?.reps = ""
+            }
         }
         reloadLocal()
         return result
@@ -244,7 +264,7 @@ final class AppContainer {
     }
 
     @discardableResult
-    func logSet(workoutId: String, workoutExerciseId: String, setId: String, weight: Weight, reps: Int,
+    func logSet(workoutId: String, workoutExerciseId: String, setId: String, weight: Weight, reps: Int?, durationSeconds: Int?,
                 plates: StoredPlateComposition?) throws -> WorkoutAggregate {
         let workout = try requireStore().logSet(
             workoutId: workoutId,
@@ -252,7 +272,7 @@ final class AppContainer {
             workoutExerciseId: workoutExerciseId,
             setId: setId,
             weight: weight,
-            reps: reps,
+            reps: reps, durationSeconds: durationSeconds,
             plates: plates,
             accountId: ownerId
         )
@@ -390,8 +410,21 @@ final class AppContainer {
         return updated
     }
 
-    func saveTemplate(_ template: TemplateAggregate) throws {
-        try requireStore().saveTemplateAggregate(template, accountId: ownerId)
+    func changeTracking(_ mode: TrackingMode, exercise: WorkoutExercise) throws -> WorkoutAggregate {
+        let result = try requireStore().changeTracking(mode, exerciseId: exercise.id,
+                                                      workoutId: exercise.workoutId, ownerId: ownerId)
+        reloadLocal()
+        return result
+    }
+
+    func deleteTemplate(_ template: Template) throws {
+        guard template.ownerId == ownerId else { throw WorkoutCommandError.wrongOwner }
+        try requireStore().deleteTemplate(id: template.id, ownerId: ownerId)
+        reloadLocal()
+    }
+
+    func saveTemplate(_ template: TemplateAggregate, trackingChanges: [String: TrackingMode] = [:]) throws {
+        try requireStore().saveTemplateAggregate(template, accountId: ownerId, trackingChanges: trackingChanges)
         reloadLocal()
     }
 

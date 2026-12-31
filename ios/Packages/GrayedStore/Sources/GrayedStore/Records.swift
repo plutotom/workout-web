@@ -187,6 +187,7 @@ struct TemplateExerciseRecord: Codable, FetchableRecord, PersistableRecord, Send
     var presetWeight: Int64?
     var presetUnit: String?
     var stickyNote: String?
+    var trackingMode: TrackingMode?
     var createdAt: Int64
     var updatedAt: Int64
     var deletedAt: Int64?
@@ -204,6 +205,7 @@ struct TemplateExerciseRecord: Codable, FetchableRecord, PersistableRecord, Send
         self.presetWeight = model.presetWeight?.hundredths
         self.presetUnit = model.presetWeight?.unit.rawValue
         self.stickyNote = model.stickyNote
+        self.trackingMode = model.trackingMode
         self.createdAt = model.createdAt
         self.updatedAt = model.updatedAt
         self.deletedAt = model.deletedAt
@@ -228,6 +230,7 @@ struct TemplateExerciseRecord: Codable, FetchableRecord, PersistableRecord, Send
             machineByPlace: machineByPlace,
             presetWeight: preset,
             stickyNote: stickyNote,
+            trackingMode: trackingMode,
             createdAt: createdAt,
             updatedAt: updatedAt,
             deletedAt: deletedAt
@@ -293,6 +296,7 @@ struct WorkoutExerciseRecord: Codable, FetchableRecord, PersistableRecord, Senda
     var exerciseId: String
     var machineId: String?
     var templateExerciseId: String?
+    var trackingMode: TrackingMode?
     var createdAt: Int64
     var updatedAt: Int64
     var deletedAt: Int64?
@@ -305,6 +309,7 @@ struct WorkoutExerciseRecord: Codable, FetchableRecord, PersistableRecord, Senda
         self.exerciseId = model.exerciseId
         self.machineId = model.machineId
         self.templateExerciseId = model.templateExerciseId
+        self.trackingMode = model.trackingMode
         self.createdAt = model.createdAt
         self.updatedAt = model.updatedAt
         self.deletedAt = model.deletedAt
@@ -319,6 +324,7 @@ struct WorkoutExerciseRecord: Codable, FetchableRecord, PersistableRecord, Senda
             exerciseId: exerciseId,
             machineId: machineId,
             templateExerciseId: templateExerciseId,
+            trackingMode: trackingMode,
             createdAt: createdAt,
             updatedAt: updatedAt,
             deletedAt: deletedAt
@@ -335,10 +341,11 @@ struct WorkoutSetRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
     var position: Int
     var weight: Int64
     var unit: String
-    var reps: Int
+    var reps: Int?
     var plates: StoredPlateComposition?
     var templateSlot: TemplateSlot?
     var completedAt: Int64?
+    var durationSeconds: Int?
     var createdAt: Int64
     var updatedAt: Int64
     var deletedAt: Int64?
@@ -354,6 +361,7 @@ struct WorkoutSetRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
         self.plates = model.plates?.matches(model.weight) == true ? model.plates : nil
         self.templateSlot = model.templateSlot
         self.completedAt = model.completedAt
+        self.durationSeconds = model.durationSeconds
         self.createdAt = model.createdAt
         self.updatedAt = model.updatedAt
         self.deletedAt = model.deletedAt
@@ -370,6 +378,7 @@ struct WorkoutSetRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
             plates: plates,
             templateSlot: templateSlot,
             completedAt: completedAt,
+            durationSeconds: durationSeconds,
             createdAt: createdAt,
             updatedAt: updatedAt,
             deletedAt: deletedAt
@@ -386,6 +395,7 @@ struct SettingsRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
     var barUnit: String
     var weeklyGoal: Int
     var preferredView: String
+    var trackingOverrides: [String: TrackingMode]?
     var createdAt: Int64
     var updatedAt: Int64
     var deletedAt: Int64?
@@ -398,6 +408,7 @@ struct SettingsRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
         self.barUnit = model.barWeight.unit.rawValue
         self.weeklyGoal = model.weeklyGoal
         self.preferredView = model.preferredView.rawValue
+        self.trackingOverrides = model.trackingOverrides
         self.createdAt = model.createdAt
         self.updatedAt = model.updatedAt
         self.deletedAt = model.deletedAt
@@ -411,6 +422,7 @@ struct SettingsRecord: Codable, FetchableRecord, PersistableRecord, Sendable {
             barWeight: Weight(hundredths: barWeight, unit: WeightUnit(rawValue: barUnit) ?? .lb),
             weeklyGoal: weeklyGoal,
             preferredView: PreferredView(rawValue: preferredView) ?? .list,
+            trackingOverrides: trackingOverrides,
             createdAt: createdAt,
             updatedAt: updatedAt,
             deletedAt: deletedAt

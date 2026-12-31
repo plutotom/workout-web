@@ -182,7 +182,7 @@ struct ActiveWorkoutView: View {
         }
         .sheet(item: $plateSet) { set in plateSheet(set) }
         .sheet(item: $correcting) { set in
-            SetCorrection(set: set) { saveSet($0, weight: $0.weight, reps: $0.reps) }
+            SetCorrection(set: set) { saveSet($0, weight: $0.weight, reps: $0.reps, seconds: $0.durationSeconds) }
         }
         .confirmationDialog("Remove this exercise and its unlogged sets?", isPresented: Binding(
             get: { removingExercise != nil }, set: { if !$0 { removingExercise = nil } }
@@ -242,7 +242,7 @@ struct ActiveWorkoutView: View {
 
     private func sessionHeader(_ workout: WorkoutAggregate) -> some View {
         let start = Date(timeIntervalSince1970: Double(workout.workout.startedAt) / 1000)
-        let title = workout.workout.details?.title ?? container.templates.first { $0.template.id == workout.workout.templateId }?.template.name
+        let title = workout.workout.details?.title ?? container.templateName(for: workout.workout.templateId)
         let total = workout.exercises.reduce(0) { $0 + $1.sets.count }
         return VStack(alignment: .leading, spacing: 10) {
             AdaptiveRow {
@@ -299,6 +299,13 @@ struct ActiveWorkoutView: View {
                 .buttonStyle(.plain)
                 .accessibilityValue(closed ? "Collapsed" : "Expanded")
                 Menu {
+                    TrackingMenu(mode: exercise.mode) { mode in
+                        guard mode != exercise.mode else { return }
+                        focus = nil
+                        do { workout = try container.changeTracking(mode, exercise: exercise) }
+                        catch { actionError = error.localizedDescription }
+                    }
+                    .disabled(logged > 0)
                     Button("Replace Exercise", systemImage: "arrow.triangle.2.circlepath") {
                         focus = nil
                         replacing = exercise
@@ -340,7 +347,7 @@ struct ActiveWorkoutView: View {
                         Text(WorkoutFormat.weightLabel(for: WorkoutFormat.loadType(for: exercise.exerciseId)))
                             .frame(maxWidth: .infinity)
                         if showPlates { Color.clear.frame(width: 44, height: 1) }
-                        Text("Reps").frame(width: 54)
+                        Text(exercise.mode.label).frame(width: exercise.mode == .time ? 70 : 54)
                         Text("Status").frame(width: 48)
                     }
                     .font(.caption.weight(.semibold))
@@ -418,8 +425,8 @@ struct ActiveWorkoutView: View {
                 Color.clear.frame(width: 44, height: 1).allowsHitTesting(false)
             }
             if set.isCompleted {
-                Text(large ? "\(set.reps) reps" : "\(set.reps)")
-                    .frame(width: large ? nil : 54)
+                Text(set.measurementText + (large && set.durationSeconds == nil ? " reps" : ""))
+                    .frame(width: large ? nil : (section.exercise.mode == .time ? 70 : 54))
                     .allowsHitTesting(false).accessibilityHidden(true)
                 Image(systemName: "checkmark.circle.fill")
                     .font(.title2)
@@ -427,8 +434,8 @@ struct ActiveWorkoutView: View {
                     .frame(width: 48, height: 44)
                     .allowsHitTesting(false).accessibilityHidden(true)
             } else {
-                numberField(set, field: .reps, label: "Reps")
-                    .frame(width: large ? nil : 54)
+                numberField(set, field: .reps, label: section.exercise.mode.label)
+                    .frame(width: large ? nil : (section.exercise.mode == .time ? 70 : 54))
                 Button {
                     log(set, in: section)
                 } label: {
@@ -566,12 +573,12 @@ struct ActiveWorkoutView: View {
     private func suggestions(_ section: WorkoutExerciseAggregate) -> some View {
         if let set = section.sets.first(where: { !$0.isCompleted }), entry(for: set).isEmpty {
             if let previous = section.sets.last(where: \.isCompleted) {
-                suggestion("Repeat last set", set: set, weight: previous.weight, reps: previous.reps, plates: previous.plates)
+                suggestion("Repeat last set", set: set, weight: previous.weight, reps: previous.reps, seconds: previous.durationSeconds, plates: previous.plates)
             } else if let workout, let match = RememberedWeightSelector.suggestion(
                 in: container.history, workout: workout.workout, section: section,
                 defaultPlaceId: container.places.first(where: \.isDefault)?.id, hasDraft: false
             ) {
-                suggestion("Last time", set: set, weight: match.weight, reps: match.reps, plates: match.plates)
+                suggestion("Last time", set: set, weight: match.weight, reps: match.reps, seconds: match.durationSeconds, plates: match.plates)
             }
             if let target = set.templateSlot?.target, !SetDraft(target).isEmpty {
                 Button("Restore template values") { container.activeSetDrafts[set.id] = nil }.frame(minHeight: 44)
@@ -579,13 +586,13 @@ struct ActiveWorkoutView: View {
         }
     }
 
-    private func suggestion(_ label: String, set: WorkoutSet, weight: Weight, reps: Int, plates: StoredPlateComposition?) -> some View {
+    private func suggestion(_ label: String, set: WorkoutSet, weight: Weight, reps: Int?, seconds: Int?, plates: StoredPlateComposition?) -> some View {
         Button {
-            var draft = SetDraft(SetTarget(reps: reps, weight: weight))
+            var draft = SetDraft(SetTarget(reps: reps, durationSeconds: seconds, weight: weight))
             draft.plates = plates
             container.activeSetDrafts[set.id] = draft
         } label: {
-            Label("\(label) · \(weight.formattedWithUnit) × \(reps)", systemImage: "arrow.up.circle")
+            Label("\(label) · \(weight.formattedWithUnit) × \(seconds.map(TrackingMode.time.format) ?? String(reps ?? 0))", systemImage: "arrow.up.circle")
                 .font(.subheadline)
                 .frame(minHeight: 44)
         }
@@ -626,8 +633,8 @@ struct ActiveWorkoutView: View {
 
     private func entry(for set: WorkoutSet) -> SetDraft {
         if let draft = container.activeSetDrafts[set.id] { return draft }
-        if set.isCompleted || (set.templateSlot == nil && set.reps > 0) {
-            var draft = SetDraft(SetTarget(reps: set.reps, weight: set.weight))
+        if set.isCompleted || (set.templateSlot == nil && set.measurement > 0) {
+            var draft = SetDraft(set.target)
             draft.plates = set.plates
             return draft
         }
@@ -697,24 +704,25 @@ struct ActiveWorkoutView: View {
         let draft = entry(for: set)
         let bodyweight = WorkoutFormat.loadType(for: section.exercise.exerciseId) == .bodyweight
         let raw = draft.weight.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let value = bodyweight && raw.isEmpty ? 0 : WeightInput.hundredths(from: raw),
+        guard let value = (bodyweight || section.exercise.mode == .time) && raw.isEmpty ? 0 : WeightInput.hundredths(from: raw),
               let reps = Int(draft.reps.trimmingCharacters(in: .whitespacesAndNewlines)),
-              (1...999).contains(reps) else { return nil }
+              section.exercise.mode.range.contains(reps) else { return nil }
         return (Weight(hundredths: value, unit: draft.unit ?? container.settings.defaultUnit), reps)
     }
 
     private func log(_ set: WorkoutSet, in section: WorkoutExerciseAggregate) {
         guard let (weight, reps) = parsed(set, in: section) else {
-            actionError = "\(container.name(for: section.exercise.exerciseId)), set \(set.position + 1) needs a valid weight and 1–999 reps."
+            actionError = "\(container.name(for: section.exercise.exerciseId)), set \(set.position + 1) needs a valid weight and \(section.exercise.mode.requirement)."
             return
         }
-        saveSet(set, weight: weight, reps: reps)
+        saveSet(set, weight: weight, reps: section.exercise.mode == .reps ? reps : nil,
+                seconds: section.exercise.mode == .time ? reps : nil)
     }
 
-    private func saveSet(_ set: WorkoutSet, weight: Weight, reps: Int) {
+    private func saveSet(_ set: WorkoutSet, weight: Weight, reps: Int?, seconds: Int?) {
         do {
             workout = try container.logSet(workoutId: workoutId, workoutExerciseId: set.workoutExerciseId,
-                                           setId: set.id, weight: weight, reps: reps,
+                                           setId: set.id, weight: weight, reps: reps, durationSeconds: seconds,
                                            plates: set.isCompleted ? set.plates : entry(for: set).plates)
             focus = nil
         } catch { actionError = error.localizedDescription }
@@ -791,6 +799,7 @@ struct WorkoutNumberField: View {
 }
 
 struct SetEditor: View {
+    let mode: TrackingMode
     let loadType: LoadType
     let unit: WeightUnit
     let showsPlates: Bool
@@ -816,12 +825,12 @@ struct SetEditor: View {
                         .frame(minHeight: 44)
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Reps")
+                    Text(mode.label)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     TextField("0", text: $repsText)
                         .keyboardType(.numberPad)
-                        .accessibilityLabel("Reps")
+                        .accessibilityLabel(mode.label)
                         .focused(focus, equals: .reps)
                         .id(SetField.reps)
                         .textFieldStyle(.roundedBorder)

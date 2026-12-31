@@ -2529,6 +2529,15 @@
     "loadType": "weighted"
   },
   {
+    "id": "builtin:wall-sit",
+    "name": "Wall Sit",
+    "shortName": "Wall Sit",
+    "muscleGroup": "legs",
+    "equipment": null,
+    "usesBar": false,
+    "loadType": "bodyweight"
+  },
+  {
     "id": "builtin:plank",
     "name": "Plank",
     "shortName": "Plank",

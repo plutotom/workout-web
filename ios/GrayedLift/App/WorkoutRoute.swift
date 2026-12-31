@@ -50,7 +50,8 @@ enum WorkoutFormat {
     }
 
     static func setLine(_ set: WorkoutSet) -> String {
-        "\(set.weight.formattedWithUnit) × \(set.reps)"
+        if set.durationSeconds != nil && set.weight.hundredths == 0 { return set.measurementText }
+        return "\(set.weight.formattedWithUnit) × \(set.measurementText)"
     }
 }
 
@@ -112,6 +113,21 @@ extension View {
         ), titleVisibility: .visible, presenting: request.wrappedValue.pending) { action in
             Button("Discard Draft", role: .destructive) { action() }
             Button("Keep Editing", role: .cancel) {}
+        }
+    }
+}
+
+struct TrackingMenu: View {
+    let mode: TrackingMode
+    let select: @MainActor (TrackingMode) -> Void
+
+    var body: some View {
+        Menu("Track by") {
+            Picker("Track by", selection: Binding(get: { mode }, set: select)) {
+                Text("Reps").tag(TrackingMode.reps)
+                Text("Time").tag(TrackingMode.time)
+            }
+            .pickerStyle(.inline)
         }
     }
 }

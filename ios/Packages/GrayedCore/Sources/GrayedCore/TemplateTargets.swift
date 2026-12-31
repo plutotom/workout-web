@@ -1,8 +1,10 @@
 public struct SetTarget: Codable, Hashable, Sendable {
+    public var durationSeconds: Int?
     public var reps: Int?
     public var weight: Weight?
 
-    public init(reps: Int? = nil, weight: Weight? = nil) {
+    public init(reps: Int? = nil, durationSeconds: Int? = nil, weight: Weight? = nil) {
+        self.durationSeconds = durationSeconds
         self.reps = reps
         self.weight = weight
     }
@@ -59,16 +61,16 @@ extension TemplateAggregate {
                   let index = exercises.firstIndex(where: { $0.id == origin }) else { continue }
             let row = exercises[index]
             guard row.ownerId == template.ownerId, row.templateId == template.id,
-                  row.exerciseId == exercise.exerciseId, row.deletedAt == nil,
+                  row.mode == exercise.mode, row.exerciseId == exercise.exerciseId, row.deletedAt == nil,
                   (row.setTargets?.count ?? 0) <= row.setCount else { continue }
             var targets = row.resolvedTargets
             for set in section.sets {
                 guard set.isCompleted, set.deletedAt == nil, set.ownerId == template.ownerId,
-                      set.workoutExerciseId == exercise.id, (1...999).contains(set.reps),
+                      set.workoutExerciseId == exercise.id, set.matches(row.mode),
                       (0...WeightInput.maximumHundredths).contains(set.weight.hundredths),
                       let slot = set.templateSlot, targets.indices.contains(slot.position),
                       targets[slot.position] == slot.target else { continue }
-                targets[slot.position] = SetTarget(reps: set.reps, weight: set.weight)
+                targets[slot.position] = set.target
             }
             guard targets != row.resolvedTargets else { continue }
             result.exercises[index].replaceTargets(targets)
@@ -101,7 +103,7 @@ public struct SetDraft: Equatable, Sendable {
     }
 
     public init(_ target: SetTarget = SetTarget()) {
-        reps = target.reps.map(String.init) ?? ""
+        reps = (target.durationSeconds ?? target.reps).map(String.init) ?? ""
         weight = target.weight.map { WeightInput.text(for: $0) } ?? ""
         unit = target.weight?.unit
     }
@@ -112,13 +114,13 @@ public struct SetDraft: Equatable, Sendable {
             return
         }
         if let plates = pending.plates, plates.matches(pending.weight) {
-            self.init(SetTarget(reps: pending.reps > 0 ? pending.reps : nil, weight: pending.weight))
+            self.init(SetTarget(reps: pending.measurement > 0 ? pending.measurement : nil, weight: pending.weight))
             self.plates = plates
             return
         }
         // Legacy pending sets used zero for an absent preset.
         self.init(pending.templateSlot?.target ?? SetTarget(
-            reps: pending.reps > 0 ? pending.reps : nil,
+            reps: pending.measurement > 0 ? pending.measurement : nil,
             weight: pending.weight.hundredths > 0 ? pending.weight : nil
         ))
     }

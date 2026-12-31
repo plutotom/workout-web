@@ -106,9 +106,9 @@ private struct ExerciseProgressView: View {
     private func setDescription(_ set: WorkoutSet) -> String {
         switch exercise.loadType {
         case .weighted: WorkoutFormat.setLine(set)
-        case .assisted: "\(set.weight.formattedWithUnit) assistance × \(set.reps)"
+        case .assisted: "\(set.weight.formattedWithUnit) assistance × \(set.measurementText)"
         case .bodyweight:
-            set.weight.hundredths == 0 ? "Bodyweight × \(set.reps)" : "+\(WorkoutFormat.setLine(set))"
+            set.weight.hundredths == 0 ? "Bodyweight × \(set.measurementText)" : "+\(WorkoutFormat.setLine(set))"
         }
     }
 

@@ -9,7 +9,7 @@ struct CatalogAndWeightInputTests {
         let catalog = try BuiltInExerciseCatalog.load(from: .module)
         let ids = catalog.exercises.map(\.id)
         #expect(Set(ids).count == ids.count)
-        #expect(ids.count == 284)
+        #expect(ids.count == 285)
         #expect(catalog.exercise(id: "builtin:bench")?.name == "Bench Press (Barbell)")
         #expect(catalog.exercise(id: "builtin:bench")?.usesBar == true)
         #expect(catalog.exercise(id: "builtin:bench-press") == nil)

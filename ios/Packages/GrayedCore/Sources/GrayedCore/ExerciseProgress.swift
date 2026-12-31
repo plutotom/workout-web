@@ -24,7 +24,7 @@ public struct ExerciseLibrary: Sendable {
                 let lift = row.exercise
                 guard lift.ownerId == ownerId, lift.workoutId == workout.id, lift.deletedAt == nil else { continue }
                 for set in row.sets where set.ownerId == ownerId && set.workoutExerciseId == lift.id
-                    && set.deletedAt == nil && set.isCompleted && (1...999).contains(set.reps)
+                    && set.deletedAt == nil && set.isCompleted && set.matches(lift.mode)
                     && (0...WeightInput.maximumHundredths).contains(set.weight.hundredths) {
                     logged[lift.exerciseId, default: []].append(set)
                 }
@@ -81,13 +81,13 @@ public enum ProgressMetric: CaseIterable, Sendable {
             case .leastAssistance:
                 value = weights.min()
             case .mostReps:
-                value = session.sets.map { Double($0.reps) }.max()
+                value = session.sets.compactMap(\.reps).map(Double.init).max()
             case .estimatedMax:
                 value = session.sets.compactMap {
-                    OneRepMax.estimate(weight: $0.weight.converted(to: unit), reps: $0.reps)?.value
+                    OneRepMax.estimate(weight: $0.weight.converted(to: unit), reps: $0.reps ?? 0)?.value
                 }.max()
             case .volume:
-                value = zip(weights, session.sets).reduce(0.0) { $0 + $1.0 * Double($1.1.reps) }
+                value = zip(weights, session.sets).reduce(0.0) { $0 + $1.0 * Double($1.1.reps ?? 0) }
             }
             guard let value, value > 0 || self == .leastAssistance else { return nil }
             return Point(id: session.id, date: session.date, value: value)

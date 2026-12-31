@@ -264,7 +264,7 @@ private struct MergeRecording: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(library?.name(for: item.exercise.exerciseId) ?? item.exercise.exerciseId).bold()
                         ForEach(item.sets.filter(\.isCompleted)) { set in
-                            Text("\(set.weight.value.formatted()) \(set.weight.unit.rawValue) × \(set.reps) reps")
+                            Text("\(set.weight.value.formatted()) \(set.weight.unit.rawValue) × \(set.measurementText)")
                         }
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 3)
                 }

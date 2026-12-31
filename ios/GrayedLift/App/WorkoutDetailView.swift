@@ -31,7 +31,7 @@ struct WorkoutDetailView: View {
                         Section("Save your workout") {
                             Text("Save this workout as a template?")
                                 .font(.headline)
-                            Text("Use today’s exercises, weights and reps the next time you train.")
+                            Text("Use today’s exercises, weights and targets the next time you train.")
                                 .font(.subheadline).foregroundStyle(.secondary)
                             Button("Save as New Template") { saveTemplate = true }
                         }
@@ -39,7 +39,7 @@ struct WorkoutDetailView: View {
                        let source = container.templates.first(where: { $0.template.id == workout.workout.templateId }),
                        source.updatingTargets(from: workout, now: workout.workout.updatedAt) != nil {
                         Section("Template targets") {
-                            Text("Update “\(source.template.name)” with today’s weights and reps?")
+                            Text("Update “\(source.template.name)” with today’s weights and targets?")
                                 .font(.headline)
                             Text("Only matching sets change. Skipped sets, extra sets and targets you edited stay as they are.")
                                 .font(.subheadline).foregroundStyle(.secondary)
@@ -71,7 +71,7 @@ struct WorkoutDetailView: View {
                         }
                         let unit = container.settings.defaultUnit
                         let volume = workout.exercises.flatMap(\.sets).filter(\.isCompleted).reduce(0.0) {
-                            $0 + $1.weight.converted(to: unit).value * Double($1.reps)
+                            $0 + $1.weight.converted(to: unit).value * Double($1.reps ?? 0)
                         }
                         if volume > 0 { LabeledContent("Volume", value: "\(volume.formatted()) \(unit.rawValue)") }
                         LabeledContent("Started", value: WorkoutFormat.timestamp(workout.workout.startedAt))
@@ -188,7 +188,7 @@ struct WorkoutDetailView: View {
         let date = Date(timeIntervalSince1970: Double(entry.workout.startedAt) / 1000)
         let sets = entry.exercises.reduce(0) { $0 + $1.sets.filter(\.isCompleted).count }
         let exercises = entry.exercises.count
-        let title = entry.workout.details?.title ?? container.templates.first { $0.template.id == entry.workout.templateId }?.template.name
+        let title = entry.workout.details?.title ?? container.templateName(for: entry.workout.templateId)
         let elapsed = Date(timeIntervalSince1970: Double(entry.workout.endedAt ?? entry.workout.startedAt) / 1000)
             .timeIntervalSince(date)
         return VStack(alignment: .leading, spacing: 5) {

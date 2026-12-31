@@ -121,7 +121,7 @@ struct EditWorkoutView: View {
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                             .contentShape(Rectangle())
                     }
-                    .accessibilityHint("Edit weight and reps")
+                    .accessibilityHint("Edit set")
                     Button("Delete", role: .destructive) { removeSet(set.id) }
                         .font(.subheadline)
                 }
@@ -129,6 +129,7 @@ struct EditWorkoutView: View {
             }
             if selected {
                 SetEditor(
+                    mode: section.exercise.mode,
                     loadType: WorkoutFormat.loadType(for: section.exercise.exerciseId),
                     unit: container.settings.defaultUnit,
                     showsPlates: WorkoutFormat.loadType(for: section.exercise.exerciseId) != .bodyweight,
@@ -186,7 +187,7 @@ struct EditWorkoutView: View {
             workoutId: workoutId,
             position: draft.exercises.count,
             exerciseId: exercise.id,
-            createdAt: now,
+            trackingMode: container.settings.mode(for: exercise.id), createdAt: now,
             updatedAt: now
         )
         draft.exercises.append(WorkoutExerciseAggregate(exercise: row, sets: []))
@@ -198,7 +199,8 @@ struct EditWorkoutView: View {
 
     private func logSet(into workoutExerciseId: String) {
         guard var draft, let index = draft.exercises.firstIndex(where: { $0.exercise.id == workoutExerciseId }) else { return }
-        guard let parsed = parsedSet(exerciseId: draft.exercises[index].exercise.exerciseId) else {
+        let mode = draft.exercises[index].exercise.mode
+        guard let parsed = parsedSet(mode: mode, exerciseId: draft.exercises[index].exercise.exerciseId) else {
             actionError = WorkoutCommandError.invalidSet.localizedDescription
             return
         }
@@ -209,9 +211,10 @@ struct EditWorkoutView: View {
             workoutExerciseId: workoutExerciseId,
             position: draft.exercises[index].sets.count,
             weight: parsed.weight,
-            reps: parsed.reps,
+            reps: mode == .reps ? parsed.reps : nil,
             plates: plates,
             completedAt: now,
+            durationSeconds: mode == .time ? parsed.reps : nil,
             createdAt: now,
             updatedAt: now
         )
@@ -220,17 +223,17 @@ struct EditWorkoutView: View {
         clearDraft()
     }
 
-    private func parsedSet(exerciseId: String) -> (weight: Weight, reps: Int)? {
+    private func parsedSet(mode: TrackingMode, exerciseId: String) -> (weight: Weight, reps: Int)? {
         let loadType = WorkoutFormat.loadType(for: exerciseId)
         let unit = container.settings.defaultUnit
         let trimmedWeight = weightText.trimmingCharacters(in: .whitespacesAndNewlines)
         let hundredths: Int64?
-        if loadType == .bodyweight && trimmedWeight.isEmpty {
+        if (loadType == .bodyweight || mode == .time) && trimmedWeight.isEmpty {
             hundredths = 0
         } else {
             hundredths = WeightInput.hundredths(from: weightText)
         }
-        guard let hundredths, let reps = Int(repsText.trimmingCharacters(in: .whitespacesAndNewlines)), reps > 0, reps <= 999 else {
+        guard let hundredths, let reps = Int(repsText.trimmingCharacters(in: .whitespacesAndNewlines)), mode.range.contains(reps) else {
             return nil
         }
         return (Weight(hundredths: hundredths, unit: unit), reps)
@@ -300,7 +303,7 @@ struct SetCorrection: View {
         _unit = State(initialValue: set.weight.unit)
         _plates = State(initialValue: set.plates)
         _weight = State(initialValue: WeightInput.text(for: set.weight))
-        _reps = State(initialValue: String(set.reps))
+        _reps = State(initialValue: String(set.measurement))
     }
 
     var body: some View {
@@ -329,14 +332,14 @@ struct SetCorrection: View {
                             plates = setup
                         }
                 }
-                Section("Reps") {
+                Section(mode.label) {
                     WorkoutNumberField(text: $reps, active: field == .reps)
                         .focused($field, equals: .reps)
                         .keyboardType(.numberPad)
-                        .accessibilityLabel("Reps")
+                        .accessibilityLabel(mode.label)
                 }
                 if corrected == nil {
-                    Text("Enter a weight and 1–999 reps.").foregroundStyle(.secondary)
+                    Text("Enter a weight and \(mode.requirement).").foregroundStyle(.secondary)
                 }
             }
             .liftForm()
@@ -360,13 +363,15 @@ struct SetCorrection: View {
         }
     }
 
+    private var mode: TrackingMode { self.set.durationSeconds == nil ? .reps : .time }
+
     private var corrected: WorkoutSet? {
-        guard let value = WeightInput.hundredths(from: weight),
-              let count = Int(reps), (1...999).contains(count) else { return nil }
+        guard let value = mode == .time && weight.isEmpty ? 0 : WeightInput.hundredths(from: weight),
+              let count = Int(reps), mode.range.contains(count) else { return nil }
         var result = set
         result.weight = Weight(hundredths: value, unit: unit)
         result.plates = plates
-        result.reps = count
+        if mode == .time { result.durationSeconds = count } else { result.reps = count }
         result.updatedAt = GrayedStore.nowMilliseconds()
         return result
     }

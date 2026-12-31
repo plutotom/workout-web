@@ -20,7 +20,7 @@ struct MigrationSnapshotTests {
             .filter { $0.pathExtension == "sqlite" }
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
-        #expect(Set(snapshots.map(\.lastPathComponent)).isSuperset(of: ["v1.sqlite", "v2.sqlite", "v3.sqlite", "v4.sqlite", "v5.sqlite", "v6.sqlite", "v7.sqlite", "v8.sqlite"]))
+        #expect(Set(snapshots.map(\.lastPathComponent)).isSuperset(of: ["v1.sqlite", "v2.sqlite", "v3.sqlite", "v4.sqlite", "v5.sqlite", "v6.sqlite", "v7.sqlite", "v8.sqlite", "v9.sqlite"]))
 
         for snapshotURL in snapshots {
             let tempURL = FileManager.default.temporaryDirectory
@@ -50,6 +50,7 @@ struct MigrationSnapshotTests {
                 #expect(applied.contains("v6_health"))
                 #expect(applied.contains("v7_workout_recovery"))
                 #expect(applied.contains("v8_set_plates"))
+                #expect(applied.contains("v9_tracking_mode"))
             }
 
             // Assert representative v1 data survived the upgrade intact.
@@ -62,7 +63,7 @@ struct MigrationSnapshotTests {
             let place = try store.fetchPlace(id: SampleData.homeGym.id)
             #expect(place == SampleData.homeGym)
 
-            let hasDetails = ["v5.sqlite", "v6.sqlite", "v7.sqlite", "v8.sqlite"].contains(snapshotURL.lastPathComponent)
+            let hasDetails = ["v5.sqlite", "v6.sqlite", "v7.sqlite", "v8.sqlite", "v9.sqlite"].contains(snapshotURL.lastPathComponent)
             let hasMachines = hasDetails || snapshotURL.lastPathComponent == "v4.sqlite"
             let hasTargets = hasMachines || snapshotURL.lastPathComponent == "v3.sqlite"
             var machine = SampleData.cornerRack
@@ -97,7 +98,18 @@ struct MigrationSnapshotTests {
             #expect(try store.fetchWorkoutAggregate(id: expected.workout.id) == expected)
 
             let settings = try store.fetchSettings(ownerId: SampleData.ownerId)
-            #expect(settings == SampleData.settings)
+            var expectedSettings = SampleData.settings
+            if snapshotURL.lastPathComponent == "v9.sqlite" {
+                expectedSettings.trackingOverrides = ["custom:hold": .time]
+                let timed = try #require(try store.fetchWorkoutAggregate(id: "timed"))
+                #expect(timed.exercises.first?.exercise.mode == .time)
+                #expect(timed.exercises.first?.sets.first?.durationSeconds == 90)
+                #expect(timed.exercises.first?.sets.first?.reps == nil)
+                let plan = try #require(try store.fetchTemplateAggregate(id: "holds"))
+                #expect(plan.exercises.first?.mode == .time)
+                #expect(plan.exercises.first?.resolvedTargets.first?.durationSeconds == 30)
+            }
+            #expect(settings == expectedSettings)
 
             let outbox = try store.fetchPendingOutbox(accountId: SampleData.ownerId)
             #expect(outbox.count == (hasTargets ? 9 : 6) + (hasMachines ? 1 : 0))

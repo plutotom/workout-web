@@ -60,6 +60,20 @@ technique cues, session notes, set kinds, duplicate-template cleanup, web app,
 - Note Workout + parser postponed; parser must be deterministic and tested,
   AI only resolves ambiguity.
 
+### Tracking reps or time
+
+- Choose **••• → Track by → Reps or Time** for an exercise in the logger or
+  template editor. Logging the first set locks that exercise’s mode. Switching
+  before logging clears the count and keeps the load.
+- New planks and wall sits default to Time. Other exercises start with Reps.
+  Remember explicit choices in user settings. Existing templates and workouts
+  retain their own modes, including when starting from a template.
+- **Time (sec)** accepts whole seconds on the numeric keypad. Weight is optional.
+  Show durations as `30s` or `1m 30s`. Match suggestions by mode and exclude
+  timed sets from rep totals, volume and estimated max calculations.
+- Migration v9 keeps old counts as reps. Missing mode on a synced exercise also
+  means reps. Store only the matching measurement on sets and targets.
+
 ## Data model
 
 Every synced row: `id` (client UUID), `ownerId`, `createdAt`, `updatedAt`,
@@ -80,18 +94,18 @@ machine           id, placeId, exerciseId?, name, archivedAt
 
 template          id, name
 template_exercise id, templateId, position, exerciseId,
-                  setCount, setTargets? [{reps?, weight?}], stickyNote,
+                  trackingMode, setCount, setTargets? [{reps?, durationSeconds?, weight?}], stickyNote,
                   machineByPlace? {placeId: machineId},
                   targetReps?, presetWeight?, presetUnit? (legacy defaults)
 
 workout           id, status(active|completed), startedAt, endedAt,
                   placeId?, templateId?
-workout_exercise  id, workoutId, position, exerciseId, machineId?, templateExerciseId?
-workout_set       id, workoutExerciseId, position, weight, unit, reps,
+workout_exercise  id, workoutId, position, exerciseId, machineId?, templateExerciseId?, trackingMode
+workout_set       id, workoutExerciseId, position, weight, unit, reps?, durationSeconds?,
                   completedAt?, templateSlot? {position, target}
 
 settings          ownerId, defaultUnit, barWeight, barUnit, weeklyGoal,
-                  preferredView
+                  preferredView, trackingOverrides? {exerciseId: reps|time}
 ```
 
 Local-only:
@@ -159,8 +173,8 @@ New tables live beside old ones until cutover.
 | Stage                      | Contents                                                                                                 |
 | -------------------------- | -------------------------------------------------------------------------------------------------------- |
 | **0. Foundations**         | Packages, GRDB schema + migration harness, Clerk auth spike, outbox sync spike, Convex push/pull, CI     |
-| **1. Logger MVP**          | Quick Start, logging, exercise library, plate calculator, history, edit finished workouts, settings      |
-| **2. Your edge**           | Places, machines, remembered weights, templates + sticky notes, dashboard, weekly goal                   |
+| **1. Logger MVP**          | Quick Start, reps/time logging, exercise library, plate calculator, history, edit finished workouts, settings      |
+| **2. Your edge**           | Places, machines, remembered weights, templates with rep/time targets + sticky notes, dashboard, weekly goal                   |
 | **2.5 Social + cutover**   | Feed, follows, reactions, comments, push notifications, copy template from post, old-data migration      |
 | **3. Body data**           | Read-only HealthKit import and lifting links on device. Record separately in Apple Workout. No exports, feed or Watch integration.                          |
 | **4. Insights**            | Lift pages, Insights views, recap, share image, backup/restore, rest timer if wanted                     |

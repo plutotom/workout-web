@@ -7,7 +7,8 @@ public struct RememberedSet: Codable, Sendable, Equatable, Hashable {
     public var position: Int
     public var weight: Weight
     public var plates: StoredPlateComposition?
-    public var reps: Int
+    public var durationSeconds: Int?
+    public var reps: Int?
     public var completedAt: Int64
 
     public init(
@@ -17,7 +18,7 @@ public struct RememberedSet: Codable, Sendable, Equatable, Hashable {
         position: Int,
         weight: Weight,
         plates: StoredPlateComposition? = nil,
-        reps: Int,
+        reps: Int?, durationSeconds: Int? = nil,
         completedAt: Int64
     ) {
         self.workoutId = workoutId
@@ -26,6 +27,7 @@ public struct RememberedSet: Codable, Sendable, Equatable, Hashable {
         self.position = position
         self.weight = weight
         self.plates = plates?.matches(weight) == true ? plates : nil
+        self.durationSeconds = durationSeconds
         self.reps = reps
         self.completedAt = completedAt
     }
@@ -55,10 +57,10 @@ public enum RememberedWeightSelector {
                 let tier = local ? (exact ? 2 : 1) : 0
                 for set in row.sets {
                     guard set.ownerId == workout.ownerId, set.deletedAt == nil, let completed = set.completedAt,
-                          (1...999).contains(set.reps), (0...WeightInput.maximumHundredths).contains(set.weight.hundredths)
+                          row.exercise.mode == section.exercise.mode, set.matches(section.exercise.mode), (0...WeightInput.maximumHundredths).contains(set.weight.hundredths)
                     else { continue }
                     let candidate = RememberedSet(workoutId: past.id, workoutExerciseId: row.exercise.id,
-                        setId: set.id, position: set.position, weight: set.weight, plates: set.plates, reps: set.reps, completedAt: completed)
+                        setId: set.id, position: set.position, weight: set.weight, plates: set.plates, reps: set.reps, durationSeconds: set.durationSeconds, completedAt: completed)
                     if let best, tier < best.tier || (tier == best.tier &&
                         !isNewer(candidate: (timestamp, candidate), than: (best.timestamp, best.set))) { continue }
                     best = (tier, timestamp, candidate)
@@ -110,7 +112,7 @@ public enum RememberedWeightSelector {
                         setId: set.id,
                         position: set.position,
                         weight: set.weight, plates: set.plates,
-                        reps: set.reps,
+                        reps: set.reps, durationSeconds: set.durationSeconds,
                         completedAt: completedAt
                     )
 
@@ -166,7 +168,7 @@ public enum RememberedWeightSelector {
                             setId: set.id,
                             position: set.position,
                             weight: set.weight, plates: set.plates,
-                            reps: set.reps,
+                            reps: set.reps, durationSeconds: set.durationSeconds,
                             completedAt: completedAt
                         )
                     }

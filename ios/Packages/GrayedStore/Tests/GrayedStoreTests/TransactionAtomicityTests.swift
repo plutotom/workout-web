@@ -76,6 +76,7 @@ struct TransactionAtomicityTests {
             try store.saveTemplateAggregate(
                 SampleData.pushTemplate,
                 accountId: SampleData.ownerId,
+                trackingChanges: ["builtin:plank": .reps],
                 opId: "op-tpl-atomic",
                 beforeOutboxCommit: { _ in
                     throw SimulatedFailure.crashMidTransaction
@@ -84,6 +85,7 @@ struct TransactionAtomicityTests {
         }
 
         #expect(try store.fetchTemplateAggregate(id: SampleData.pushTemplate.template.id) == nil)
+        #expect(try store.fetchSettings(ownerId: SampleData.ownerId) == nil)
         #expect(try store.fetchAllOutbox().isEmpty)
     }
 
